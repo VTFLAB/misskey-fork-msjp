@@ -96,6 +96,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 		<div :class="$style.footerLeft">
 			<button v-tooltip="i18n.ts.attachFile + ' (' + i18n.ts.upload + ')'" class="_button" :class="$style.footerButton" @click="chooseFileFromPc"><i class="ti ti-photo-plus"></i></button>
 			<button v-tooltip="i18n.ts.attachFile + ' (' + i18n.ts.fromDrive + ')'" class="_button" :class="$style.footerButton" @click="chooseFileFromDrive"><i class="ti ti-cloud-download"></i></button>
+			<button v-tooltip="'メディア・絵文字スタジオ'" class="_button" :class="$style.footerButton" @click="openMediaStudio"><i class="ti ti-adjustments"></i></button>
 			<button v-tooltip="i18n.ts.poll" class="_button" :class="[$style.footerButton, { [$style.footerButtonActive]: poll }]" @click="togglePoll"><i class="ti ti-chart-arrows"></i></button>
 			<button v-tooltip="i18n.ts.useCw" class="_button" :class="[$style.footerButton, { [$style.footerButtonActive]: useCw }]" @click="useCw = !useCw"><i class="ti ti-eye-off"></i></button>
 			<button v-tooltip="i18n.ts.aiGenerated" class="_button" :class="[$style.footerButton, { [$style.footerButtonActive]: isAIGenerated }]" @click="isAIGenerated = !isAIGenerated"><i class="ti ti-ai" :class="$style.aiGeneratedButtonIcon"></i></button>
@@ -513,6 +514,27 @@ function chooseFileFromDrive(ev: PointerEvent) {
 
 	chooseDriveFile({ multiple: true }).then(driveFiles => {
 		files.value.push(...driveFiles);
+	});
+}
+
+async function openMediaStudio() {
+	if (props.mock) return;
+
+	const { dispose } = await os.popupAsyncWithDialog(import('@/components/MkMediaStudioDialog.vue').then(x => x.default), {
+		mode: 'emoji',
+	}, {
+		apply: (results: Array<{ file: File; comment?: string }>) => {
+			if (results.length === 0) return;
+			const prevLen = uploader.items.value.length;
+			uploader.addFiles(results.map(r => r.file), { skipStudioAuto: true });
+			results.forEach((r, idx) => {
+				const added = uploader.items.value[prevLen + idx];
+				if (added && r.comment) {
+					added.caption = r.comment;
+				}
+			});
+		},
+		closed: () => dispose(),
 	});
 }
 
