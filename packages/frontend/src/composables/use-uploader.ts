@@ -20,6 +20,13 @@ import type { Content } from '@/components/MkLightbox.item.vue';
 import * as os from '@/os.js';
 import { isPreviewable, getType } from '@/utility/lightbox.js';
 import { ensureSignin } from '@/i.js';
+import {
+	autoOptimizeWithStudio,
+	isStudioAutoEnabled,
+	isStudioSupported,
+	isStudioSupportedMediaType,
+	setStudioAutoEnabled,
+} from '@/utility/media-studio-bridge.js';
 
 export type UploaderFeatures = {
 	imageEditing?: boolean;
@@ -74,6 +81,8 @@ export type UploaderItem = {
 	aborted: boolean;
 	compressionLevel: 0 | 1 | 2 | 3;
 	compressedSize?: number | null;
+	studioSummary?: string | null;
+	skipStudioAuto?: boolean;
 	preprocessedFile?: Blob | null;
 	file: File;
 	objectUrl: string;
@@ -132,7 +141,7 @@ export function useUploader(options: {
 
 	const items = ref<UploaderItem[]>([]);
 
-	function initializeFile(file: File) {
+	function initializeFile(file: File, initOpts: { skipStudioAuto?: boolean } = {}) {
 		const id = genId();
 		const filename = file.name ?? 'untitled';
 		const extension = filename.split('.').length > 1 ? '.' + filename.split('.').pop() : '';
@@ -151,6 +160,8 @@ export function useUploader(options: {
 			uploaded: null,
 			uploadFailed: false,
 			compressionLevel: IMAGE_EDITING_SUPPORTED_TYPES.includes(file.type) ? prefer.s.defaultImageCompressionLevel : VIDEO_COMPRESSION_SUPPORTED_TYPES.includes(file.type) ? prefer.s.defaultVideoCompressionLevel : 0,
+			studioSummary: null,
+			skipStudioAuto: initOpts.skipStudioAuto ?? false,
 			watermarkPreset,
 			watermarkLayers: watermarkPreset?.layers ?? null,
 			imageFrameParams: null,
@@ -163,9 +174,9 @@ export function useUploader(options: {
 		});
 	}
 
-	function addFiles(newFiles: File[]) {
+	function addFiles(newFiles: File[], addOpts: { skipStudioAuto?: boolean } = {}) {
 		for (const file of newFiles) {
-			initializeFile(file);
+			initializeFile(file, addOpts);
 		}
 	}
 
@@ -275,6 +286,55 @@ export function useUploader(options: {
 			menu.push({
 				type: 'divider',
 			});
+
+			if (isStudioSupported() && isStudioSupportedMediaType(item.file)) {
+				menu.push({
+					icon: 'ti ti-adjustments',
+					text: 'メディアスタジオで編集',
+					action: async () => {
+						const { dispose } = await os.popupAsyncWithDialog(import('@/components/MkMediaStudioDialog.vue').then(x => x.default), {
+							mode: 'media',
+							initialFile: item.file,
+						}, {
+							apply: (editedFiles) => {
+								const edited = editedFiles[0];
+								if (!edited) return;
+								const origExt = item.name.includes('.') ? '.' + item.name.split('.').pop()!.toLowerCase() : '';
+								const nextExt = edited.file.name.includes('.') ? '.' + edited.file.name.split('.').pop()!.toLowerCase() : '';
+								const newObjectUrl = createItemObjectUrl(item, edited.file);
+								const idx = items.value.indexOf(item);
+								if (idx === -1) return;
+								items.value.splice(idx, 1, {
+									...item,
+									file: markRaw(edited.file),
+									preprocessedFile: markRaw(edited.file),
+									compressedSize: edited.file.size < item.file.size ? edited.file.size : null,
+									studioSummary: 'スタジオで編集済',
+									skipStudioAuto: true,
+									suffix: nextExt && nextExt !== origExt ? nextExt : '',
+									caption: edited.comment ?? item.caption,
+									thumbnail: THUMBNAIL_SUPPORTED_TYPES.includes(edited.file.type) ? newObjectUrl : null,
+									objectUrl: newObjectUrl,
+								});
+								triggerRef(items);
+							},
+							closed: () => dispose(),
+						});
+					},
+				});
+			}
+
+			if (isStudioSupported()) {
+				menu.push({
+					type: 'switch',
+					icon: 'ti ti-shield-check',
+					text: '添付時の自動最適化・EXIF削除',
+					ref: computed({
+						get: () => isStudioAutoEnabled(),
+						set: (value) => setStudioAutoEnabled(value),
+					}),
+				});
+			}
 		}
 
 		if (
@@ -644,6 +704,55 @@ export function useUploader(options: {
 	async function preprocess(item: UploaderItem): Promise<void> {
 		item.preprocessing = true;
 		item.preprocessProgress = null;
+		item.studioSummary = null;
+
+		if (
+			!item.skipStudioAuto &&
+			!item.watermarkLayers &&
+			!item.imageFrameParams &&
+			isStudioSupported() &&
+			isStudioAutoEnabled() &&
+			isStudioSupportedMediaType(item.file)
+		) {
+			const controller = new AbortController();
+			item.abortPreprocess = () => {
+				item.abortPreprocess = null;
+				controller.abort();
+				item.preprocessing = false;
+				item.preprocessProgress = null;
+			};
+
+			try {
+				const res = await autoOptimizeWithStudio(item.file, {
+					compressionLevel: item.compressionLevel,
+					stripMetadata: true,
+					signal: controller.signal,
+					onProgress: (progress) => {
+						item.preprocessProgress = progress;
+					},
+				});
+				item.abortPreprocess = null;
+
+				const origExt = item.name.includes('.') ? '.' + item.name.split('.').pop()!.toLowerCase() : '';
+				const nextExt = res.file.name.includes('.') ? '.' + res.file.name.split('.').pop()!.toLowerCase() : '';
+				item.suffix = nextExt && nextExt !== origExt ? nextExt : '';
+				item.compressedSize = res.afterBytes < item.file.size ? res.afterBytes : null;
+				item.studioSummary = res.summary;
+				updateItemObjectUrls(item, res.file);
+				item.preprocessedFile = markRaw(res.file);
+				item.preprocessing = false;
+				item.preprocessProgress = null;
+				return;
+			} catch (err) {
+				item.abortPreprocess = null;
+				if (err instanceof DOMException && err.name === 'AbortError') {
+					item.preprocessing = false;
+					item.preprocessProgress = null;
+					return;
+				}
+				console.warn('[msjp-studio] fallback to built-in preprocessor:', err);
+			}
+		}
 
 		if (IMAGE_PREPROCESS_NEEDED_TYPES.includes(item.file.type)) {
 			try {
