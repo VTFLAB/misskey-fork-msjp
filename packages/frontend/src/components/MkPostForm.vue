@@ -521,7 +521,7 @@ async function openMediaStudio() {
 	if (props.mock) return;
 
 	const { dispose } = await os.popupAsyncWithDialog(import('@/components/MkMediaStudioDialog.vue').then(x => x.default), {
-		mode: 'emoji',
+		mode: 'media',
 	}, {
 		apply: (results: Array<{ file: File; comment?: string }>) => {
 			if (results.length === 0) return;
