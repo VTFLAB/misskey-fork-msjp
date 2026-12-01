@@ -289,7 +289,11 @@ function startWanderStep(): void {
 	}
 
 	const offset = (Math.random() * 2 - 1) * 180;
-	const candidate = clampPosition(posX.value + (Math.abs(offset) < 48 ? (offset >= 0 ? 64 : -64) : offset), posY.value);
+	const step = Math.abs(offset) < 48 ? (offset >= 0 ? 64 : -64) : offset;
+	let candidate = clampPosition(posX.value + step, posY.value);
+	if (Math.abs(candidate.x - posX.value) < 24) {
+		candidate = clampPosition(posX.value - step, posY.value);
+	}
 	if (Math.abs(candidate.x - posX.value) < 24) {
 		scheduleNextWander();
 		return;

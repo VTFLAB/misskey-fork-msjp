@@ -14,7 +14,6 @@ SPDX-License-Identifier: AGPL-3.0-only
 
 <script lang="ts" setup>
 import { onMounted, onUnmounted, ref, useTemplateRef, watch } from 'vue';
-import { prefer } from '@/preferences.js';
 import {
 	CANONICAL_CELL_HEIGHT,
 	CANONICAL_CELL_WIDTH,
@@ -60,21 +59,13 @@ let lastDrawnCol = -1;
 let lastDrawnScale = -1;
 let lastDrawnSrc = '';
 
-const reducedMotionMedia = typeof window !== 'undefined' && typeof window.matchMedia === 'function'
-	? window.matchMedia('(prefers-reduced-motion: reduce)')
-	: null;
-
-function isMotionReduced(): boolean {
-	return !prefer.s.animation || Boolean(reducedMotionMedia?.matches);
-}
-
 function getTargetCell(): { row: number; col: number; animated: boolean } {
 	if (props.lookDirection != null && props.spriteVersion === 2) {
 		const cell = lookDirectionToCell(props.lookDirection);
 		return { row: cell.row, col: cell.col, animated: false };
 	}
 	const row = getRowIndex(props.rowName);
-	if (props.paused || isMotionReduced()) {
+	if (props.paused) {
 		return { row, col: 0, animated: false };
 	}
 	const frameCount = getRowFrameCount(props.rowName);
@@ -147,7 +138,7 @@ function tick(now: number): void {
 		lastFrameTime = now;
 		drawCurrentCell(true);
 	} else {
-		const elapsed = Math.min(now - lastFrameTime, 1000);
+		const elapsed = Math.min(Math.max(0, now - lastFrameTime), 1000);
 		let currentDuration = props.fps != null
 			? 1000 / Math.max(1, props.fps)
 			: getRowFrameDurationMs(props.rowName, frameIndex);
@@ -207,17 +198,26 @@ watch(() => props.src, (next) => {
 	loadSource(next);
 }, { immediate: true });
 
-watch(() => [props.rowName, props.spriteVersion, props.lookDirection, props.paused, props.fps], () => {
-	frameIndex = 0;
-	syncLoop();
-});
+watch(
+	() => [props.rowName, props.spriteVersion, props.lookDirection, props.paused, props.fps] as const,
+	(next, prev) => {
+		if (
+			prev != null
+			&& next[0] === prev[0]
+			&& next[1] === prev[1]
+			&& next[2] === prev[2]
+			&& next[3] === prev[3]
+			&& next[4] === prev[4]
+		) {
+			return;
+		}
+		frameIndex = 0;
+		syncLoop();
+	},
+);
 
 watch(() => [props.width, props.height], () => {
 	drawCurrentCell(true);
-});
-
-watch(() => prefer.s.animation, () => {
-	syncLoop();
 });
 
 onMounted(() => {

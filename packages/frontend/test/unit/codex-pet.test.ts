@@ -3,8 +3,11 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
+import { nextTick } from 'vue';
+import { cleanup, render } from '@testing-library/vue';
 import type * as Misskey from 'misskey-js';
+import MkCodexPetSprite from '@/components/MkCodexPetSprite.vue';
 import {
 	computeLookDirectionIndex,
 	computeLookDirectionWithDeadzone,
@@ -389,5 +392,130 @@ describe('Codex Pet notification speech formatting', () => {
 			type: 'test',
 		} as unknown as Misskey.entities.Notification);
 		expect(testNotif.action).toBe('waving');
+	});
+});
+
+describe('MkCodexPetSprite playback', () => {
+	test('advances walking frames for running-right and running-left even with reduced motion, and stops when paused', async () => {
+		const drawImageSpy = vi.fn();
+		vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
+			clearRect: vi.fn(),
+			drawImage: drawImageSpy,
+			imageSmoothingEnabled: true,
+			imageSmoothingQuality: 'high',
+		} as unknown as CanvasRenderingContext2D);
+
+		vi.spyOn(window, 'matchMedia').mockReturnValue({
+			matches: true,
+			media: '(prefers-reduced-motion: reduce)',
+			onchange: null,
+			addListener: vi.fn(),
+			removeListener: vi.fn(),
+			addEventListener: vi.fn(),
+			removeEventListener: vi.fn(),
+			dispatchEvent: vi.fn(),
+		} as unknown as MediaQueryList);
+
+		let nextRafId = 1;
+		const pendingRafs = new Map<number, FrameRequestCallback>();
+		vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb: FrameRequestCallback) => {
+			const id = nextRafId++;
+			pendingRafs.set(id, cb);
+			return id;
+		});
+		vi.spyOn(window, 'cancelAnimationFrame').mockImplementation((id: number) => {
+			pendingRafs.delete(id);
+		});
+
+		class MockImage {
+			public naturalWidth = 1536;
+			public naturalHeight = 2288;
+			public decoding = 'async';
+			public onload: ((ev: Event) => void) | null = null;
+			public onerror: ((ev: Event) => void) | null = null;
+			private _src = '';
+
+			get src(): string {
+				return this._src;
+			}
+
+			set src(value: string) {
+				this._src = value;
+				this.onload?.(new Event('load'));
+			}
+		}
+		vi.stubGlobal('Image', MockImage);
+
+		const stepRaf = (ts: number) => {
+			const entries = [...pendingRafs.entries()];
+			pendingRafs.clear();
+			for (const [, cb] of entries) {
+				cb(ts);
+			}
+		};
+
+		const view = render(MkCodexPetSprite, {
+			props: {
+				src: '/client-assets/codex-pet/default-pet/spritesheet.webp?v=2',
+				spriteVersion: 2,
+				rowName: 'running-right',
+				paused: false,
+			},
+		});
+
+		try {
+			await nextTick();
+			stepRaf(1000);
+			stepRaf(1130);
+			stepRaf(1260);
+			stepRaf(1390);
+
+			const rightCalls = drawImageSpy.mock.calls.map(call => ({
+				col: Math.round(Number(call[1]) / 192),
+				row: Math.round(Number(call[2]) / 208),
+			}));
+			expect(rightCalls.every(c => c.row === 1)).toBe(true);
+			expect(rightCalls.map(c => c.col)).toEqual(expect.arrayContaining([0, 1, 2, 3]));
+
+			drawImageSpy.mockClear();
+			await view.rerender({
+				src: '/client-assets/codex-pet/default-pet/spritesheet.webp?v=2',
+				spriteVersion: 2,
+				rowName: 'running-left',
+				paused: false,
+			});
+			await nextTick();
+			stepRaf(2000);
+			stepRaf(2130);
+			stepRaf(2260);
+			stepRaf(2390);
+
+			const leftCalls = drawImageSpy.mock.calls.map(call => ({
+				col: Math.round(Number(call[1]) / 192),
+				row: Math.round(Number(call[2]) / 208),
+			}));
+			expect(leftCalls.every(c => c.row === 2)).toBe(true);
+			expect(leftCalls.map(c => c.col)).toEqual(expect.arrayContaining([0, 1, 2, 3]));
+
+			drawImageSpy.mockClear();
+			await view.rerender({
+				src: '/client-assets/codex-pet/default-pet/spritesheet.webp?v=2',
+				spriteVersion: 2,
+				rowName: 'running-left',
+				paused: true,
+			});
+			await nextTick();
+			const pausedCalls = drawImageSpy.mock.calls.map(call => ({
+				col: Math.round(Number(call[1]) / 192),
+				row: Math.round(Number(call[2]) / 208),
+			}));
+			expect(pausedCalls.every(c => c.row === 2 && c.col === 0)).toBe(true);
+			expect(pendingRafs.size).toBe(0);
+		} finally {
+			view.unmount();
+			cleanup();
+			vi.unstubAllGlobals();
+			vi.restoreAllMocks();
+		}
 	});
 });
