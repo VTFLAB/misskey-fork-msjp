@@ -9,6 +9,7 @@ export const SPRITE_ROWS_V2 = 11;
 export const CANONICAL_CELL_WIDTH = 192;
 export const CANONICAL_CELL_HEIGHT = 208;
 export const LOOK_DIRECTIONS_COUNT = 16;
+export const LOOK_DEADZONE_RADIUS_PX = 24;
 
 export const BUILTIN_PET_ID = 'builtin:miko';
 
@@ -57,6 +58,30 @@ export const PET_ROW_DEFAULT_FPS: Readonly<Record<PetRowName, number>> = {
 	waiting: 4,
 	running: 9,
 	review: 6,
+};
+
+export const PET_ROW_FRAME_COUNTS: Readonly<Record<PetRowName, number>> = {
+	idle: 6,
+	'running-right': 8,
+	'running-left': 8,
+	waving: 4,
+	jumping: 5,
+	failed: 8,
+	waiting: 6,
+	running: 6,
+	review: 6,
+};
+
+export const PET_ROW_FRAME_DURATIONS_MS: Readonly<Record<PetRowName, readonly number[]>> = {
+	idle: [280, 110, 110, 140, 140, 320],
+	'running-right': [120, 120, 120, 120, 120, 120, 120, 220],
+	'running-left': [120, 120, 120, 120, 120, 120, 120, 220],
+	waving: [140, 140, 140, 280],
+	jumping: [140, 140, 140, 140, 280],
+	failed: [140, 140, 140, 140, 140, 140, 140, 240],
+	waiting: [150, 150, 150, 150, 150, 260],
+	running: [120, 120, 120, 120, 120, 220],
+	review: [150, 150, 150, 150, 150, 280],
 };
 
 export interface CodexPetManifest {

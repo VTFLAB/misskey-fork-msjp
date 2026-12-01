@@ -74,7 +74,7 @@ import {
 	CANONICAL_CELL_WIDTH,
 } from '@/utility/codex-pet/types.js';
 import type { PetRowName } from '@/utility/codex-pet/types.js';
-import { computeLookDirectionIndex } from '@/utility/codex-pet/animation.js';
+import { computeLookDirectionWithDeadzone } from '@/utility/codex-pet/animation.js';
 import {
 	activeCodexPet,
 	allCodexPets,
@@ -247,7 +247,7 @@ const effectiveLookDirection = computed<number | null>(() => {
 
 	const centerX = posX.value;
 	const centerY = posY.value - spriteHeight.value * 0.52;
-	return computeLookDirectionIndex(centerX, centerY, pointerPos.value.x, pointerPos.value.y);
+	return computeLookDirectionWithDeadzone(centerX, centerY, pointerPos.value.x, pointerPos.value.y);
 });
 
 // Autonomous wandering loop

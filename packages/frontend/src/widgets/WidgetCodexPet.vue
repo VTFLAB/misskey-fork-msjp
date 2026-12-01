@@ -141,7 +141,7 @@ import {
 	DIORAMA_THEMES,
 } from '@/utility/codex-pet/types.js';
 import type { DioramaThemeId, PetRowName } from '@/utility/codex-pet/types.js';
-import { computeLookDirectionIndex } from '@/utility/codex-pet/animation.js';
+import { computeLookDirectionWithDeadzone } from '@/utility/codex-pet/animation.js';
 import {
 	activeCodexPet,
 	allCodexPets,
@@ -338,7 +338,7 @@ const effectiveLookDirection = computed<number | null>(() => {
 	const rect = stageEl.value.getBoundingClientRect();
 	const centerX = rect.left + rect.width * petXRatio.value;
 	const centerY = rect.bottom - rect.height * currentDioramaDef.value.groundRatio - spriteHeight.value * 0.52;
-	return computeLookDirectionIndex(centerX, centerY, pointerInStage.value.x, pointerInStage.value.y);
+	return computeLookDirectionWithDeadzone(centerX, centerY, pointerInStage.value.x, pointerInStage.value.y);
 });
 
 // Autonomous wandering inside diorama ground
