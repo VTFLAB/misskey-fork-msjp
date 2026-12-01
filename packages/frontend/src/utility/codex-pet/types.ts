@@ -1,0 +1,185 @@
+/*
+ * SPDX-FileCopyrightText: syuilo and misskey-project
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
+export const SPRITE_COLS = 8;
+export const SPRITE_ROWS_V1 = 9;
+export const SPRITE_ROWS_V2 = 11;
+export const CANONICAL_CELL_WIDTH = 192;
+export const CANONICAL_CELL_HEIGHT = 208;
+export const LOOK_DIRECTIONS_COUNT = 16;
+
+export const BUILTIN_PET_ID = 'builtin:miko';
+
+export type PetRowName =
+	| 'idle'
+	| 'running-right'
+	| 'running-left'
+	| 'waving'
+	| 'jumping'
+	| 'failed'
+	| 'waiting'
+	| 'running'
+	| 'review';
+
+export const PET_ROW_NAMES: readonly PetRowName[] = [
+	'idle',
+	'running-right',
+	'running-left',
+	'waving',
+	'jumping',
+	'failed',
+	'waiting',
+	'running',
+	'review',
+] as const;
+
+export const PET_ROW_INDEX: Readonly<Record<PetRowName, number>> = {
+	idle: 0,
+	'running-right': 1,
+	'running-left': 2,
+	waving: 3,
+	jumping: 4,
+	failed: 5,
+	waiting: 6,
+	running: 7,
+	review: 8,
+};
+
+export const PET_ROW_DEFAULT_FPS: Readonly<Record<PetRowName, number>> = {
+	idle: 5,
+	'running-right': 10,
+	'running-left': 10,
+	waving: 8,
+	jumping: 10,
+	failed: 8,
+	waiting: 4,
+	running: 9,
+	review: 6,
+};
+
+export interface CodexPetManifest {
+	id: string;
+	displayName: string;
+	description: string;
+	spriteVersionNumber: 1 | 2;
+	spritesheetPath: string;
+}
+
+export interface StoredCodexPet {
+	id: string;
+	displayName: string;
+	description: string;
+	spriteVersionNumber: 1 | 2;
+	spriteUrl: string;
+	driveFileId: string | null;
+	width: number;
+	height: number;
+	builtin: boolean;
+	createdAt: number;
+}
+
+export type DioramaThemeId =
+	| 'meadow'
+	| 'cozy-room'
+	| 'starry-terrace'
+	| 'sakura-veranda'
+	| 'minimal';
+
+export interface DioramaThemeDef {
+	id: DioramaThemeId;
+	backgroundUrl: string | null;
+	groundRatio: number;
+}
+
+export interface CodexPetSettings {
+	floatingEnabled: boolean;
+	activePetId: string;
+	scale: number;
+	wanderEnabled: boolean;
+	lookAtCursor: boolean;
+	reactToMisskeyEvents: boolean;
+	speechBubbleEnabled: boolean;
+	floatingAnchorX: number;
+	floatingAnchorY: number;
+	widgetDefaultDiorama: DioramaThemeId;
+}
+
+export interface PetSpeechEvent {
+	id: string;
+	text: string;
+	subtext?: string | null;
+	iconClass?: string | null;
+	to?: string | null;
+	action: PetRowName;
+	durationMs: number;
+}
+
+export interface ParsedPetImport {
+	displayName: string;
+	description: string;
+	spriteVersionNumber: 1 | 2;
+	spriteBlob: Blob;
+	filename: string;
+	width: number;
+	height: number;
+	manifestFound: boolean;
+	versionOverriddenByDimensions: boolean;
+}
+
+export const BUILTIN_PETS: readonly StoredCodexPet[] = [
+	{
+		id: BUILTIN_PET_ID,
+		displayName: 'みこ (Miko)',
+		description: 'Misskey同梱のオリジナルCodex Pet v2マスコット。16方向の視線追従と全9種のアニメーションに対応。',
+		spriteVersionNumber: 2,
+		spriteUrl: '/client-assets/codex-pet/default-pet/spritesheet.webp',
+		driveFileId: null,
+		width: SPRITE_COLS * CANONICAL_CELL_WIDTH,
+		height: SPRITE_ROWS_V2 * CANONICAL_CELL_HEIGHT,
+		builtin: true,
+		createdAt: 0,
+	},
+] as const;
+
+export const DIORAMA_THEMES: readonly DioramaThemeDef[] = [
+	{
+		id: 'meadow',
+		backgroundUrl: '/client-assets/codex-pet/diorama/meadow.webp',
+		groundRatio: 0.12,
+	},
+	{
+		id: 'cozy-room',
+		backgroundUrl: '/client-assets/codex-pet/diorama/cozy-room.webp',
+		groundRatio: 0.12,
+	},
+	{
+		id: 'starry-terrace',
+		backgroundUrl: '/client-assets/codex-pet/diorama/starry-terrace.webp',
+		groundRatio: 0.12,
+	},
+	{
+		id: 'sakura-veranda',
+		backgroundUrl: '/client-assets/codex-pet/diorama/sakura-veranda.webp',
+		groundRatio: 0.12,
+	},
+	{
+		id: 'minimal',
+		backgroundUrl: null,
+		groundRatio: 0.1,
+	},
+] as const;
+
+export const DEFAULT_CODEX_PET_SETTINGS: CodexPetSettings = {
+	floatingEnabled: false,
+	activePetId: BUILTIN_PET_ID,
+	scale: 0.75,
+	wanderEnabled: true,
+	lookAtCursor: true,
+	reactToMisskeyEvents: true,
+	speechBubbleEnabled: true,
+	floatingAnchorX: 0.88,
+	floatingAnchorY: 0.9,
+	widgetDefaultDiorama: 'meadow',
+};

@@ -10353,6 +10353,10 @@ export interface Locale extends ILocale {
          * 世界のラジオ
          */
         "radio": string;
+        /**
+         * ペット (Codex Pet)
+         */
+        "codexPet": string;
     };
     "_widgetOptions": {
         /**
@@ -10496,6 +10500,36 @@ export interface Locale extends ILocale {
              * 鳴らしている間は、地球儀を回した先の局に切り替える
              */
             "tuneOnRotate": string;
+        };
+        "_codexPet": {
+            /**
+             * 箱庭の背景
+             */
+            "diorama": string;
+            /**
+             * 吹き出しを表示
+             */
+            "showSpeechBubble": string;
+            /**
+             * ひだまりの庭
+             */
+            "dioramaMeadow": string;
+            /**
+             * まどべの部屋
+             */
+            "dioramaCozyRoom": string;
+            /**
+             * ほしぞらのテラス
+             */
+            "dioramaStarryTerrace": string;
+            /**
+             * さくらの縁側
+             */
+            "dioramaSakuraVeranda": string;
+            /**
+             * シンプル (テーマ背景)
+             */
+            "dioramaMinimal": string;
         };
         "_clock": {
             /**
@@ -19570,5 +19604,399 @@ export interface Locale extends ILocale {
              */
             "rejected": string;
         };
+    };
+    "_codexPet": {
+        /**
+         * ペット (Codex Pet)
+         */
+        "title": string;
+        /**
+         * Codex Pet v2/v1 形式のデスクトップペットをフローティング常駐や箱庭ウィジェットで表示します。カスタムペットと設定はドライブ・アカウント経由で端末間に同期されます。
+         */
+        "settingsCaption": string;
+        /**
+         * 画面上に常駐ペットを表示する
+         */
+        "floatingEnabled": string;
+        /**
+         * すべてのページの下端にペットを常駐させ、歩き回りや通知への反応を表示します
+         */
+        "floatingEnabledCaption": string;
+        /**
+         * 表示サイズ
+         */
+        "scale": string;
+        /**
+         * 自動で歩き回る
+         */
+        "wanderEnabled": string;
+        /**
+         * 待機中に左右へトコトコ歩きます
+         */
+        "wanderEnabledCaption": string;
+        /**
+         * カーソルに視線を合わせる (v2)
+         */
+        "lookAtCursor": string;
+        /**
+         * Codex Pet v2 の16方向ポーズを使い、マウスポインタの方を見上げます
+         */
+        "lookAtCursorCaption": string;
+        /**
+         * Misskey のイベントに連動する
+         */
+        "reactToMisskeyEvents": string;
+        /**
+         * 通知受信・ノート投稿・通信状態・接続切断に合わせてアニメーションします
+         */
+        "reactToMisskeyEventsCaption": string;
+        /**
+         * 通知などを吹き出しで喋る
+         */
+        "speechBubbleEnabled": string;
+        /**
+         * 通知が届いたときやなでられたときに吹き出しで知らせます
+         */
+        "speechBubbleEnabledCaption": string;
+        /**
+         * 箱庭ウィジェットの既定背景
+         */
+        "widgetDefaultDiorama": string;
+        /**
+         * プレビューと v2 動作確認
+         */
+        "previewTitle": string;
+        /**
+         * 吹き出しテスト
+         */
+        "previewTestSpeech": string;
+        /**
+         * 16方向視線テスト
+         */
+        "previewLookTest": string;
+        /**
+         * {deg}度 (行 {row}, 列 {col})
+         */
+        "previewLookAngle": ParameterizedString<"deg" | "row" | "col">;
+        /**
+         * 登録済みのペット
+         */
+        "petListTitle": string;
+        /**
+         * カスタムペット {n} 件
+         */
+        "customPetCount": ParameterizedString<"n">;
+        /**
+         * 同梱
+         */
+        "builtinBadge": string;
+        /**
+         * ドライブ同期
+         */
+        "driveSyncedBadge": string;
+        /**
+         * v1 (8x9)
+         */
+        "versionV1": string;
+        /**
+         * v2 (8x11 / 16方向)
+         */
+        "versionV2": string;
+        /**
+         * 使用中
+         */
+        "inUse": string;
+        /**
+         * このペットにする
+         */
+        "selectPet": string;
+        /**
+         * 削除
+         */
+        "deletePet": string;
+        /**
+         * 「{name}」を一覧から削除しますか？
+         */
+        "deletePetConfirm": ParameterizedString<"name">;
+        /**
+         * ドライブ上のスプライト画像ファイルも削除する
+         */
+        "deleteDriveFileOption": string;
+        /**
+         * カスタムペットを追加 (Codex Pet v2 / v1)
+         */
+        "importTitle": string;
+        /**
+         * Codex Pet 形式の .zip パック、pet.json とスプライト画像の組み合わせ、またはスプライトシート画像 (.webp / .png) をそのまま読み込めます。
+         */
+        "importDescription": string;
+        /**
+         * ここにファイルをドロップするか、下のボタンから選択してください
+         */
+        "importDropHint": string;
+        /**
+         * ファイルを選択 (.zip / pet.json / 画像)
+         */
+        "importSelectFiles": string;
+        /**
+         * ドライブからスプライト画像を選択
+         */
+        "importFromDrive": string;
+        /**
+         * ドライブに保存して登録
+         */
+        "importSaveAndUse": string;
+        /**
+         * ドライブへアップロード中...
+         */
+        "importSaving": string;
+        /**
+         * 「{name}」を登録しました。
+         */
+        "importSaved": ParameterizedString<"name">;
+        /**
+         * カスタムペットの登録と端末間同期にはログインが必要です。同梱ペットのプレビューや設定変更はこのまま試せます。
+         */
+        "importLoginRequired": string;
+        /**
+         * 表示名
+         */
+        "importNameLabel": string;
+        /**
+         * 説明 (任意)
+         */
+        "importDescLabel": string;
+        /**
+         * スプライト形式
+         */
+        "importFormatLabel": string;
+        /**
+         * 画像サイズ: {width}x{height}px (自動判定: {version})
+         */
+        "importDetectedSize": ParameterizedString<"width" | "height" | "version">;
+        /**
+         * pet.json を読み込みました
+         */
+        "importManifestFound": string;
+        /**
+         * 画像の縦横比に合わせて v2 形式として認識しました
+         */
+        "importVersionAdjusted": string;
+        /**
+         * ZIP ファイルの読み込みに失敗しました。破損しているか非対応の圧縮形式です。
+         */
+        "importErrorInvalidZip": string;
+        /**
+         * スプライトシート画像 (.webp / .png) が見つかりませんでした。
+         */
+        "importErrorNoSprite": string;
+        /**
+         * スプライトシートの画像サイズが小さすぎるか縦横比が不正です。
+         */
+        "importErrorInvalidDimensions": string;
+        /**
+         * ペットの読み込みに失敗しました。
+         */
+        "importErrorGeneric": string;
+        /**
+         * なでる
+         */
+        "petMenuPet": string;
+        /**
+         * ペットを切り替え
+         */
+        "petMenuSwitch": string;
+        /**
+         * ペット設定を開く
+         */
+        "petMenuOpenSettings": string;
+        /**
+         * 常駐ペットを隠す
+         */
+        "petMenuHide": string;
+        /**
+         * 箱庭の背景を変更
+         */
+        "petMenuChangeDiorama": string;
+        /**
+         * 箱庭
+         */
+        "dioramaLabel": string;
+        /**
+         * 待機 (idle)
+         */
+        "rowIdle": string;
+        /**
+         * 右歩き
+         */
+        "rowRunningRight": string;
+        /**
+         * 左歩き
+         */
+        "rowRunningLeft": string;
+        /**
+         * 手を振る
+         */
+        "rowWaving": string;
+        /**
+         * ジャンプ
+         */
+        "rowJumping": string;
+        /**
+         * エラー / しょんぼり
+         */
+        "rowFailed": string;
+        /**
+         * 待ち (waiting)
+         */
+        "rowWaiting": string;
+        /**
+         * 作業中 (running)
+         */
+        "rowRunning": string;
+        /**
+         * 注目 / 確認
+         */
+        "rowReview": string;
+        /**
+         * えへへ、なでられた！
+         */
+        "petting1": string;
+        /**
+         * ぽかぽかするよ。
+         */
+        "petting2": string;
+        /**
+         * きょうも一緒にがんばろう！
+         */
+        "petting3": string;
+        /**
+         * なでなでありがとう！
+         */
+        "petting4": string;
+        /**
+         * ノートを投稿したよ！
+         */
+        "speechPosted": string;
+        /**
+         * ただいま！サーバーと再接続したよ。
+         */
+        "speechReconnected": string;
+        /**
+         * サーバーとの接続が切れちゃったみたい...
+         */
+        "speechDisconnected": string;
+        /**
+         * こんにちは！新しいお知らせが届いたらこうして教えるね。
+         */
+        "speechTestMessage": string;
+        /**
+         * {name}さんがリアクションしたよ！
+         */
+        "speechReaction": ParameterizedString<"name">;
+        /**
+         * {n}人がリアクションしてくれたよ！
+         */
+        "speechReactionGrouped": ParameterizedString<"n">;
+        /**
+         * {name}さんから返信が届いたよ！
+         */
+        "speechReply": ParameterizedString<"name">;
+        /**
+         * {name}さんからメンションだよ！
+         */
+        "speechMention": ParameterizedString<"name">;
+        /**
+         * {name}さんがリノートしたよ！
+         */
+        "speechRenote": ParameterizedString<"name">;
+        /**
+         * {n}人がリノートしてくれたよ！
+         */
+        "speechRenoteGrouped": ParameterizedString<"n">;
+        /**
+         * {name}さんが引用ノートしたよ！
+         */
+        "speechQuote": ParameterizedString<"name">;
+        /**
+         * {name}さんがフォローしてくれたよ！
+         */
+        "speechFollow": ParameterizedString<"name">;
+        /**
+         * {name}さんからフォローリクエストが来たよ！
+         */
+        "speechFollowRequest": ParameterizedString<"name">;
+        /**
+         * {name}さんにフォローが承認されたよ！
+         */
+        "speechFollowAccepted": ParameterizedString<"name">;
+        /**
+         * アンケートが終了したよ！
+         */
+        "speechPollEnded": string;
+        /**
+         * 実績を獲得したよ！
+         */
+        "speechAchievement": string;
+        /**
+         * サーバーからのお知らせが届いたよ！
+         */
+        "speechUpdateInfo": string;
+        /**
+         * 予約していたノートを投稿したよ！
+         */
+        "speechScheduledPosted": string;
+        /**
+         * 予約投稿に失敗しちゃったみたい...
+         */
+        "speechScheduledFailed": string;
+        /**
+         * チャットに招待されたよ！
+         */
+        "speechChatInvite": string;
+        /**
+         * {name}さんの新しいノートだよ！
+         */
+        "speechNewNote": ParameterizedString<"name">;
+        /**
+         * テスト通知が届いたよ！
+         */
+        "speechTestNotification": string;
+        /**
+         * 新しい通知が届いたよ！
+         */
+        "speechGenericNotification": string;
+        /**
+         * ひだまりの庭
+         */
+        "dioramaMeadow": string;
+        /**
+         * まどべの部屋
+         */
+        "dioramaCozyRoom": string;
+        /**
+         * ほしぞらのテラス
+         */
+        "dioramaStarryTerrace": string;
+        /**
+         * さくらの縁側
+         */
+        "dioramaSakuraVeranda": string;
+        /**
+         * シンプル (テーマ背景)
+         */
+        "dioramaMinimal": string;
+        /**
+         * 設定
+         */
+        "openSettings": string;
+        /**
+         * 吹き出しを閉じる
+         */
+        "closeSpeech": string;
+        /**
+         * ペット: {name}
+         */
+        "petAriaLabel": ParameterizedString<"name">;
     };
 }

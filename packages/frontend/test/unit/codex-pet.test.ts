@@ -1,0 +1,340 @@
+/*
+ * SPDX-FileCopyrightText: syuilo and misskey-project
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
+import { describe, expect, test } from 'vitest';
+import type * as Misskey from 'misskey-js';
+import {
+	computeLookDirectionIndex,
+	formatNotificationSpeech,
+	lookDirectionToCell,
+} from '@/utility/codex-pet/animation.js';
+import {
+	PetImportError,
+	detectSpriteVersionFromSize,
+	parseCodexPetFiles,
+	parseManifestJson,
+	validateSpriteDimensions,
+} from '@/utility/codex-pet/parser.js';
+import { ZipParseError, parseZipEntries } from '@/utility/codex-pet/zip-reader.js';
+
+function crc32(bytes: Uint8Array): number {
+	let crc = 0xffffffff;
+	for (let i = 0; i < bytes.length; i++) {
+		crc ^= bytes[i];
+		for (let j = 0; j < 8; j++) {
+			const mask = -(crc & 1);
+			crc = (crc >>> 1) ^ (0xedb88320 & mask);
+		}
+	}
+	return (crc ^ 0xffffffff) >>> 0;
+}
+
+function buildTestZip(
+	files: { name: string; data: Uint8Array; method?: 0 | 8; compressedData?: Uint8Array }[],
+): ArrayBuffer {
+	const encoder = new TextEncoder();
+	const localParts: Uint8Array[] = [];
+	const centralParts: Uint8Array[] = [];
+	let offset = 0;
+
+	for (const file of files) {
+		const nameBytes = encoder.encode(file.name);
+		const method = file.method ?? 0;
+		const payload = method === 8 ? (file.compressedData ?? file.data) : file.data;
+		const crc = crc32(file.data);
+
+		const localHeader = new Uint8Array(30 + nameBytes.length);
+		const lv = new DataView(localHeader.buffer);
+		lv.setUint32(0, 0x04034b50, true);
+		lv.setUint16(4, 20, true);
+		lv.setUint16(6, 0, true);
+		lv.setUint16(8, method, true);
+		lv.setUint16(10, 0, true);
+		lv.setUint16(12, 0, true);
+		lv.setUint32(14, crc, true);
+		lv.setUint32(18, payload.length, true);
+		lv.setUint32(22, file.data.length, true);
+		lv.setUint16(26, nameBytes.length, true);
+		lv.setUint16(28, 0, true);
+		localHeader.set(nameBytes, 30);
+
+		localParts.push(localHeader, payload);
+
+		const centralHeader = new Uint8Array(46 + nameBytes.length);
+		const cv = new DataView(centralHeader.buffer);
+		cv.setUint32(0, 0x02014b50, true);
+		cv.setUint16(4, 20, true);
+		cv.setUint16(6, 20, true);
+		cv.setUint16(8, 0, true);
+		cv.setUint16(10, method, true);
+		cv.setUint16(12, 0, true);
+		cv.setUint16(14, 0, true);
+		cv.setUint32(16, crc, true);
+		cv.setUint32(20, payload.length, true);
+		cv.setUint32(24, file.data.length, true);
+		cv.setUint16(28, nameBytes.length, true);
+		cv.setUint16(30, 0, true);
+		cv.setUint16(32, 0, true);
+		cv.setUint16(34, 0, true);
+		cv.setUint16(36, 0, true);
+		cv.setUint32(38, 0, true);
+		cv.setUint32(42, offset, true);
+		centralHeader.set(nameBytes, 46);
+
+		centralParts.push(centralHeader);
+		offset += localHeader.length + payload.length;
+	}
+
+	const centralDirSize = centralParts.reduce((sum, p) => sum + p.length, 0);
+	const eocd = new Uint8Array(22);
+	const ev = new DataView(eocd.buffer);
+	ev.setUint32(0, 0x06054b50, true);
+	ev.setUint16(4, 0, true);
+	ev.setUint16(6, 0, true);
+	ev.setUint16(8, files.length, true);
+	ev.setUint16(10, files.length, true);
+	ev.setUint32(12, centralDirSize, true);
+	ev.setUint32(16, offset, true);
+	ev.setUint16(20, 0, true);
+
+	const totalLen = offset + centralDirSize + eocd.length;
+	const out = new Uint8Array(totalLen);
+	let pos = 0;
+	for (const part of localParts) {
+		out.set(part, pos);
+		pos += part.length;
+	}
+	for (const part of centralParts) {
+		out.set(part, pos);
+		pos += part.length;
+	}
+	out.set(eocd, pos);
+	return out.buffer;
+}
+
+describe('Codex Pet v2 look direction & cell mapping', () => {
+	test('computes all 16 clockwise angles accurately', () => {
+		const cx = 100;
+		const cy = 100;
+		// 0 deg (up)
+		expect(computeLookDirectionIndex(cx, cy, 100, 0)).toBe(0);
+		// 22.5 deg
+		expect(computeLookDirectionIndex(cx, cy, cx + Math.sin((22.5 * Math.PI) / 180) * 100, cy - Math.cos((22.5 * Math.PI) / 180) * 100)).toBe(1);
+		// 45 deg (up-right)
+		expect(computeLookDirectionIndex(cx, cy, 200, 0)).toBe(2);
+		// 90 deg (right)
+		expect(computeLookDirectionIndex(cx, cy, 200, 100)).toBe(4);
+		// 180 deg (down)
+		expect(computeLookDirectionIndex(cx, cy, 100, 200)).toBe(8);
+		// 270 deg (left)
+		expect(computeLookDirectionIndex(cx, cy, 0, 100)).toBe(12);
+		// 337.5 deg (up-left-ish)
+		expect(computeLookDirectionIndex(cx, cy, cx + Math.sin((337.5 * Math.PI) / 180) * 100, cy - Math.cos((337.5 * Math.PI) / 180) * 100)).toBe(15);
+		// 359 deg wraps cleanly to 0
+		expect(computeLookDirectionIndex(cx, cy, cx + Math.sin((359 * Math.PI) / 180) * 100, cy - Math.cos((359 * Math.PI) / 180) * 100)).toBe(0);
+	});
+
+	test('maps look directions 0..15 to rows 9 and 10 cols 0..7', () => {
+		expect(lookDirectionToCell(0)).toEqual({ row: 9, col: 0 });
+		expect(lookDirectionToCell(7)).toEqual({ row: 9, col: 7 });
+		expect(lookDirectionToCell(8)).toEqual({ row: 10, col: 0 });
+		expect(lookDirectionToCell(15)).toEqual({ row: 10, col: 7 });
+		expect(lookDirectionToCell(16)).toEqual({ row: 9, col: 0 });
+		expect(lookDirectionToCell(-1)).toEqual({ row: 10, col: 7 });
+	});
+});
+
+describe('Codex Pet manifest and dimension detection', () => {
+	test('detects v2 vs v1 from canonical and scaled dimensions', () => {
+		expect(detectSpriteVersionFromSize(1536, 2288)).toBe(2);
+		expect(detectSpriteVersionFromSize(768, 1144)).toBe(2);
+		expect(detectSpriteVersionFromSize(1536, 1872)).toBe(1);
+		expect(detectSpriteVersionFromSize(768, 936)).toBe(1);
+	});
+
+	test('validates dimension boundaries', () => {
+		expect(() => validateSpriteDimensions(1536, 2288)).not.toThrow();
+		expect(() => validateSpriteDimensions(32, 32)).toThrow(PetImportError);
+		expect(() => validateSpriteDimensions(1000, 100)).toThrow(PetImportError);
+	});
+
+	test('parses v2, v1 (default), and rejects invalid manifests', () => {
+		const v2 = parseManifestJson(JSON.stringify({
+			id: 'miko',
+			displayName: 'Miko',
+			description: 'desc',
+			spriteVersionNumber: 2,
+			spritesheetPath: 'spritesheet.webp',
+		}));
+		expect(v2.spriteVersionNumber).toBe(2);
+		expect(v2.displayName).toBe('Miko');
+
+		const v1 = parseManifestJson(JSON.stringify({
+			id: 'legacy',
+			displayName: 'Legacy',
+		}));
+		expect(v1.spriteVersionNumber).toBe(1);
+		expect(v1.spritesheetPath).toBe('spritesheet.webp');
+
+		expect(() => parseManifestJson('{broken')).toThrow(PetImportError);
+		expect(() => parseManifestJson('[]')).toThrow(PetImportError);
+	});
+});
+
+describe('Codex Pet ZIP reader and package parser', () => {
+	test('extracts Stored entries and skips __MACOSX metadata', async () => {
+		const encoder = new TextEncoder();
+		const zipBuffer = buildTestZip([
+			{ name: '__MACOSX/._pet.json', data: encoder.encode('garbage') },
+			{ name: 'my-pet/pet.json', data: encoder.encode('{"id":"foo","displayName":"Foo","spriteVersionNumber":2}') },
+			{ name: 'my-pet/spritesheet.webp', data: new Uint8Array([82, 73, 70, 70]) },
+		]);
+
+		const entries = await parseZipEntries(zipBuffer);
+		expect(entries.has('__MACOSX/._pet.json')).toBe(false);
+		expect(entries.has('my-pet/pet.json')).toBe(true);
+		expect(entries.get('my-pet/spritesheet.webp')).toEqual(new Uint8Array([82, 73, 70, 70]));
+	});
+
+	test('extracts Deflate (method 8) entries when CompressionStream is supported', async () => {
+		if (typeof CompressionStream === 'undefined' || typeof DecompressionStream === 'undefined') return;
+		const encoder = new TextEncoder();
+		const plain = encoder.encode('{"id":"zip-pet","displayName":"ZipPet","spriteVersionNumber":2}');
+		const cs = new Blob([plain]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+		const compressed = new Uint8Array(await new Response(cs).arrayBuffer());
+
+		const zipBuffer = buildTestZip([
+			{ name: 'pet.json', data: plain, method: 8, compressedData: compressed },
+		]);
+		const entries = await parseZipEntries(zipBuffer);
+		const decoded = new TextDecoder().decode(entries.get('pet.json'));
+		expect(decoded).toContain('"ZipPet"');
+	});
+
+	test('rejects invalid ZIP buffers', async () => {
+		await expect(parseZipEntries(new ArrayBuffer(8))).rejects.toThrow(ZipParseError);
+	});
+
+	test('rejects empty or unsupported file lists', async () => {
+		await expect(parseCodexPetFiles([])).rejects.toThrow(PetImportError);
+		const txt = new File(['hello'], 'readme.txt', { type: 'text/plain' });
+		await expect(parseCodexPetFiles([txt])).rejects.toThrow(PetImportError);
+	});
+});
+
+describe('Codex Pet notification speech formatting', () => {
+	const mockUser = {
+		id: 'u1',
+		username: 'alice',
+		name: 'Alice',
+		host: null,
+	} as unknown as Misskey.entities.UserLite;
+
+	const mockNote = {
+		id: 'n1',
+		text: 'Hello Misskey!',
+		cw: null,
+		user: mockUser,
+		renote: { id: 'n0', text: 'Original note', cw: null, user: mockUser },
+	} as unknown as Misskey.entities.Note;
+
+	test('formats major Misskey notification types with matching pet actions and routes', () => {
+		const follow = formatNotificationSpeech({
+			id: '1',
+			createdAt: '2026-01-01T00:00:00Z',
+			isRead: false,
+			type: 'follow',
+			user: mockUser,
+			userId: 'u1',
+		} as unknown as Misskey.entities.Notification);
+		expect(follow.action).toBe('waving');
+		expect(follow.to).toBe('/@alice');
+		expect(follow.text).toContain('Alice');
+
+		const reaction = formatNotificationSpeech({
+			id: '2',
+			createdAt: '2026-01-01T00:00:00Z',
+			isRead: false,
+			type: 'reaction',
+			user: mockUser,
+			userId: 'u1',
+			note: mockNote,
+			reaction: '👍',
+		} as unknown as Misskey.entities.Notification);
+		expect(reaction.action).toBe('jumping');
+		expect(reaction.to).toBe('/notes/n1');
+		expect(reaction.subtext).toBe('Hello Misskey!');
+
+		const reply = formatNotificationSpeech({
+			id: '3',
+			createdAt: '2026-01-01T00:00:00Z',
+			isRead: false,
+			type: 'reply',
+			user: mockUser,
+			userId: 'u1',
+			note: mockNote,
+		} as unknown as Misskey.entities.Notification);
+		expect(reply.action).toBe('review');
+		expect(reply.to).toBe('/notes/n1');
+
+		const mention = formatNotificationSpeech({
+			id: '4',
+			createdAt: '2026-01-01T00:00:00Z',
+			isRead: false,
+			type: 'mention',
+			user: mockUser,
+			userId: 'u1',
+			note: mockNote,
+		} as unknown as Misskey.entities.Notification);
+		expect(mention.action).toBe('review');
+
+		const renote = formatNotificationSpeech({
+			id: '5',
+			createdAt: '2026-01-01T00:00:00Z',
+			isRead: false,
+			type: 'renote',
+			user: mockUser,
+			userId: 'u1',
+			note: mockNote,
+		} as unknown as Misskey.entities.Notification);
+		expect(renote.action).toBe('jumping');
+
+		const quote = formatNotificationSpeech({
+			id: '6',
+			createdAt: '2026-01-01T00:00:00Z',
+			isRead: false,
+			type: 'quote',
+			user: mockUser,
+			userId: 'u1',
+			note: mockNote,
+		} as unknown as Misskey.entities.Notification);
+		expect(quote.action).toBe('review');
+
+		const pollEnded = formatNotificationSpeech({
+			id: '7',
+			createdAt: '2026-01-01T00:00:00Z',
+			isRead: false,
+			type: 'pollEnded',
+			note: mockNote,
+		} as unknown as Misskey.entities.Notification);
+		expect(pollEnded.action).toBe('review');
+
+		const schedFailed = formatNotificationSpeech({
+			id: '8',
+			createdAt: '2026-01-01T00:00:00Z',
+			isRead: false,
+			type: 'scheduledNotePostFailed',
+		} as unknown as Misskey.entities.Notification);
+		expect(schedFailed.action).toBe('failed');
+
+		const testNotif = formatNotificationSpeech({
+			id: '9',
+			createdAt: '2026-01-01T00:00:00Z',
+			isRead: false,
+			type: 'test',
+		} as unknown as Misskey.entities.Notification);
+		expect(testNotif.action).toBe('waving');
+	});
+});
