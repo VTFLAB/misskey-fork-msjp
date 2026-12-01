@@ -179,6 +179,19 @@ SPDX-License-Identifier: AGPL-3.0-only
 
 				<div>{{ i18n.ts._codexPet.importDescription }}</div>
 
+				<div class="_panel" :class="$style.guideBox">
+					<div :class="$style.guideHeader">
+						<i class="ti ti-sparkles" :class="$style.guideIcon"></i>
+						<span :class="$style.guideTitle">{{ i18n.ts._codexPet.createGuideTitle }}</span>
+					</div>
+					<div :class="$style.guideDesc">{{ i18n.ts._codexPet.createGuideDescription }}</div>
+					<div :class="$style.guideActions">
+						<MkButton small primary @click="copyCodexPrompt">
+							<i class="ti ti-copy"></i> {{ i18n.ts._codexPet.copyCodexPrompt }}
+						</MkButton>
+					</div>
+				</div>
+
 				<div
 					:class="[$style.dropZone, { [$style.dropZoneActive]: dropActive }]"
 					@dragover.prevent="dropActive = true"
@@ -271,7 +284,9 @@ import { $i } from '@/i.js';
 import { i18n } from '@/i18n.js';
 import * as os from '@/os.js';
 import { definePage } from '@/page.js';
+import { copyToClipboard } from '@/utility/copy-to-clipboard.js';
 import { chooseDriveFile } from '@/utility/drive.js';
+import { CODEX_PET_CREATION_PROMPT } from '@/utility/codex-pet/prompt.js';
 import {
 	CANONICAL_CELL_HEIGHT,
 	CANONICAL_CELL_WIDTH,
@@ -316,6 +331,7 @@ const dioramaItems: MkSelectItem<DioramaThemeId>[] = [
 	{ value: 'cozy-room', label: i18n.ts._codexPet.dioramaCozyRoom },
 	{ value: 'starry-terrace', label: i18n.ts._codexPet.dioramaStarryTerrace },
 	{ value: 'sakura-veranda', label: i18n.ts._codexPet.dioramaSakuraVeranda },
+	{ value: 'cafe', label: i18n.ts._codexPet.dioramaCafe },
 	{ value: 'minimal', label: i18n.ts._codexPet.dioramaMinimal },
 ];
 
@@ -447,6 +463,11 @@ async function confirmDeletePet(pet: StoredCodexPet): Promise<void> {
 		await deleteCustomPet(pet.id);
 	}
 	os.toast(i18n.ts.removed);
+}
+
+function copyCodexPrompt(): void {
+	copyToClipboard(CODEX_PET_CREATION_PROMPT);
+	os.toast(i18n.ts._codexPet.promptCopied);
 }
 
 // Custom Pet Import
@@ -814,6 +835,41 @@ definePage(() => ({
 
 .hiddenInput {
 	display: none;
+}
+
+.guideBox {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 12px 14px;
+	border: 1px solid var(--MI_THEME-divider);
+}
+
+.guideHeader {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	font-weight: 700;
+}
+
+.guideIcon {
+	color: var(--MI_THEME-accent);
+}
+
+.guideTitle {
+	font-size: 0.95em;
+}
+
+.guideDesc {
+	font-size: 0.86em;
+	opacity: 0.86;
+	line-height: 1.5;
+}
+
+.guideActions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
 }
 
 .pendingPanel {

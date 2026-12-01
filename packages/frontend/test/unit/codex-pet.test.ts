@@ -13,7 +13,8 @@ import {
 	getRowFrameDurationMs,
 	lookDirectionToCell,
 } from '@/utility/codex-pet/animation.js';
-import { PET_ROW_NAMES } from '@/utility/codex-pet/types.js';
+import { BUILTIN_PETS, DIORAMA_THEMES, PET_ROW_NAMES } from '@/utility/codex-pet/types.js';
+import { CODEX_PET_CREATION_PROMPT } from '@/utility/codex-pet/prompt.js';
 import {
 	PetImportError,
 	detectSpriteVersionFromSize,
@@ -175,6 +176,25 @@ describe('Codex Pet v2 look direction & cell mapping', () => {
 		expect(getRowFrameDurationMs('idle', 5)).toBe(320);
 		expect(getRowFrameDurationMs('waving', 3)).toBe(280);
 		expect(getRowFrameDurationMs('failed', 7)).toBe(240);
+	});
+
+	test('exposes updated Misskey builtin pet, 6 diorama themes including cafe, and Codex creation prompt', () => {
+		expect(BUILTIN_PETS[0].id).toBe('builtin:misskey');
+		expect(BUILTIN_PETS[0].displayName).toBe('ミスキー');
+		expect(BUILTIN_PETS[0].spriteVersionNumber).toBe(2);
+
+		expect(DIORAMA_THEMES.map(d => d.id)).toEqual([
+			'meadow',
+			'cozy-room',
+			'starry-terrace',
+			'sakura-veranda',
+			'cafe',
+			'minimal',
+		]);
+		expect(DIORAMA_THEMES.find(d => d.id === 'cafe')?.backgroundUrl).toBe('/client-assets/codex-pet/diorama/cafe.webp');
+
+		expect(CODEX_PET_CREATION_PROMPT).toContain('1536 x 2288');
+		expect(CODEX_PET_CREATION_PROMPT).toContain('spriteVersionNumber');
 	});
 });
 

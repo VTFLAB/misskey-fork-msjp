@@ -302,9 +302,19 @@ function startWanderStep(): void {
 }
 
 function stepWander(now: number): void {
-	if (wanderTargetX == null || !visible.value || !codexPetState.settings.wanderEnabled || dragging.value) {
+	if (
+		wanderTargetX == null
+		|| !visible.value
+		|| !codexPetState.settings.wanderEnabled
+		|| dragging.value
+		|| codexPetState.transientAction != null
+		|| codexPetState.streamDisconnected
+		|| apiBusy.value
+	) {
 		stopWanderMove();
-		scheduleNextWander();
+		if (!codexPetState.transientAction) {
+			scheduleNextWander();
+		}
 		return;
 	}
 
@@ -350,7 +360,36 @@ let lastRubDir = 0;
 let rubFlipCount = 0;
 let lastRubAt = 0;
 
+watch(() => codexPetState.transientAction, (action) => {
+	if (action != null) {
+		const wasWalking = wanderRaf != null;
+		stopWanderMove();
+		if (wanderPauseTimer != null) {
+			window.clearTimeout(wanderPauseTimer);
+			wanderPauseTimer = null;
+		}
+		if (wasWalking) {
+			void updateCodexPetSettings({
+				floatingAnchorX: posX.value / Math.max(1, viewportW.value),
+			});
+		}
+	} else if (visible.value && codexPetState.settings.wanderEnabled && !dragging.value) {
+		scheduleNextWander();
+	}
+});
+
 function triggerPetReaction(): void {
+	const wasWalking = wanderRaf != null;
+	stopWanderMove();
+	if (wanderPauseTimer != null) {
+		window.clearTimeout(wanderPauseTimer);
+		wanderPauseTimer = null;
+	}
+	if (wasWalking) {
+		void updateCodexPetSettings({
+			floatingAnchorX: posX.value / Math.max(1, viewportW.value),
+		});
+	}
 	heartBurstKey.value++;
 	petTheCompanion();
 }

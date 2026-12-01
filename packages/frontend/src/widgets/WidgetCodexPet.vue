@@ -97,6 +97,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 				class="_button"
 				:class="$style.petButton"
 				:aria-label="i18n.tsx._codexPet.petAriaLabel({ name: activePet.displayName })"
+				@pointermove="onPetPointerMove"
 				@click.stop="triggerPet"
 			>
 				<MkCodexPetSprite
@@ -172,6 +173,7 @@ const widgetPropsDef = {
 			{ value: 'cozy-room', label: i18n.ts._widgetOptions._codexPet.dioramaCozyRoom },
 			{ value: 'starry-terrace', label: i18n.ts._widgetOptions._codexPet.dioramaStarryTerrace },
 			{ value: 'sakura-veranda', label: i18n.ts._widgetOptions._codexPet.dioramaSakuraVeranda },
+			{ value: 'cafe', label: i18n.ts._widgetOptions._codexPet.dioramaCafe },
 			{ value: 'minimal', label: i18n.ts._widgetOptions._codexPet.dioramaMinimal },
 		],
 	},
@@ -214,6 +216,8 @@ function dioramaLabel(id: string): string {
 			return i18n.ts._codexPet.dioramaStarryTerrace;
 		case 'sakura-veranda':
 			return i18n.ts._codexPet.dioramaSakuraVeranda;
+		case 'cafe':
+			return i18n.ts._codexPet.dioramaCafe;
 		default:
 			return i18n.ts._codexPet.dioramaMinimal;
 	}
@@ -233,6 +237,8 @@ const dioramaFrameClass = computed(() => {
 			return $style.frameStarryTerrace;
 		case 'sakura-veranda':
 			return $style.frameSakuraVeranda;
+		case 'cafe':
+			return $style.frameCafe;
 		default:
 			return $style.frameMinimal;
 	}
@@ -385,9 +391,17 @@ function startWander(): void {
 }
 
 function stepWander(now: number): void {
-	if (targetRatio == null || !codexPetState.settings.wanderEnabled) {
+	if (
+		targetRatio == null
+		|| !codexPetState.settings.wanderEnabled
+		|| codexPetState.transientAction != null
+		|| codexPetState.streamDisconnected
+		|| apiBusy.value
+	) {
 		stopWander();
-		scheduleWander();
+		if (!codexPetState.transientAction) {
+			scheduleWander();
+		}
 		return;
 	}
 	const dt = Math.min(0.05, Math.max(0.001, (now - lastTs) / 1000));
@@ -414,7 +428,54 @@ watch(() => codexPetState.settings.wanderEnabled, (enabled) => {
 	if (enabled) scheduleWander();
 }, { immediate: true });
 
+watch(() => codexPetState.transientAction, (action) => {
+	if (action != null) {
+		stopWander();
+		if (wanderPauseTimer != null) {
+			window.clearTimeout(wanderPauseTimer);
+			wanderPauseTimer = null;
+		}
+	} else if (codexPetState.settings.wanderEnabled) {
+		scheduleWander();
+	}
+});
+
+let lastRubX = 0;
+let lastRubDir = 0;
+let rubFlipCount = 0;
+let lastRubAt = 0;
+
+function onPetPointerMove(ev: PointerEvent): void {
+	const now = Date.now();
+	if (now - lastRubAt > 650) {
+		rubFlipCount = 0;
+		lastRubDir = 0;
+		lastRubX = ev.clientX;
+		lastRubAt = now;
+		return;
+	}
+	const dx = ev.clientX - lastRubX;
+	if (Math.abs(dx) >= 8) {
+		const dir = Math.sign(dx);
+		if (lastRubDir !== 0 && dir !== lastRubDir) {
+			rubFlipCount++;
+			if (rubFlipCount >= 3) {
+				rubFlipCount = 0;
+				triggerPet();
+			}
+		}
+		lastRubDir = dir;
+		lastRubX = ev.clientX;
+		lastRubAt = now;
+	}
+}
+
 function triggerPet(): void {
+	stopWander();
+	if (wanderPauseTimer != null) {
+		window.clearTimeout(wanderPauseTimer);
+		wanderPauseTimer = null;
+	}
 	heartBurstKey.value++;
 	petTheCompanion();
 }
@@ -532,6 +593,11 @@ defineExpose<WidgetComponentExpose>({
 .frameSakuraVeranda {
 	border: 4px solid #5c3a2b;
 	box-shadow: inset 0 0 0 2px color-mix(in srgb, #ffd8e4 55%, transparent);
+}
+
+.frameCafe {
+	border: 4px solid #4a3426;
+	box-shadow: inset 0 0 0 2px color-mix(in srgb, #e8d5bd 50%, transparent);
 }
 
 .frameMinimal {
