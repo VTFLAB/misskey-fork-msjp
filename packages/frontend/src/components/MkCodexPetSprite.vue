@@ -21,7 +21,7 @@ import {
 	SPRITE_COLS,
 } from '@/utility/codex-pet/types.js';
 import type { PetRowName } from '@/utility/codex-pet/types.js';
-import { getRowCount, getRowFps, getRowIndex, lookDirectionToCell } from '@/utility/codex-pet/animation.js';
+import { getRowCount, getRowFrameCount, getRowFrameDurationMs, getRowIndex, lookDirectionToCell } from '@/utility/codex-pet/animation.js';
 
 const props = withDefaults(defineProps<{
 	src: string;
@@ -77,7 +77,8 @@ function getTargetCell(): { row: number; col: number; animated: boolean } {
 	if (props.paused || isMotionReduced()) {
 		return { row, col: 0, animated: false };
 	}
-	return { row, col: frameIndex % SPRITE_COLS, animated: true };
+	const frameCount = getRowFrameCount(props.rowName);
+	return { row, col: frameIndex % frameCount, animated: true };
 }
 
 function drawCurrentCell(force = false): void {
@@ -141,16 +142,28 @@ function tick(now: number): void {
 		return;
 	}
 
-	const effectiveFps = props.fps ?? getRowFps(props.rowName);
-	const intervalMs = 1000 / Math.max(1, effectiveFps);
+	const frameCount = getRowFrameCount(props.rowName);
 	if (lastFrameTime === 0) {
 		lastFrameTime = now;
 		drawCurrentCell(true);
-	} else if (now - lastFrameTime >= intervalMs) {
-		const steps = Math.max(1, Math.floor((now - lastFrameTime) / intervalMs));
-		frameIndex = (frameIndex + steps) % SPRITE_COLS;
-		lastFrameTime = now;
-		drawCurrentCell();
+	} else {
+		const elapsed = Math.min(now - lastFrameTime, 1000);
+		let currentDuration = props.fps != null
+			? 1000 / Math.max(1, props.fps)
+			: getRowFrameDurationMs(props.rowName, frameIndex);
+
+		if (elapsed >= currentDuration) {
+			let remaining = elapsed;
+			while (remaining >= currentDuration) {
+				remaining -= currentDuration;
+				frameIndex = (frameIndex + 1) % frameCount;
+				currentDuration = props.fps != null
+					? 1000 / Math.max(1, props.fps)
+					: getRowFrameDurationMs(props.rowName, frameIndex);
+			}
+			lastFrameTime = now - remaining;
+			drawCurrentCell();
+		}
 	}
 
 	rafId = window.requestAnimationFrame(tick);

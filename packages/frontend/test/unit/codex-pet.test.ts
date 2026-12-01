@@ -7,9 +7,13 @@ import { describe, expect, test } from 'vitest';
 import type * as Misskey from 'misskey-js';
 import {
 	computeLookDirectionIndex,
+	computeLookDirectionWithDeadzone,
 	formatNotificationSpeech,
+	getRowFrameCount,
+	getRowFrameDurationMs,
 	lookDirectionToCell,
 } from '@/utility/codex-pet/animation.js';
+import { PET_ROW_NAMES } from '@/utility/codex-pet/types.js';
 import {
 	PetImportError,
 	detectSpriteVersionFromSize,
@@ -143,6 +147,34 @@ describe('Codex Pet v2 look direction & cell mapping', () => {
 		expect(lookDirectionToCell(15)).toEqual({ row: 10, col: 7 });
 		expect(lookDirectionToCell(16)).toEqual({ row: 9, col: 0 });
 		expect(lookDirectionToCell(-1)).toEqual({ row: 10, col: 7 });
+	});
+
+	test('returns null inside deadzone and direction outside deadzone', () => {
+		expect(computeLookDirectionWithDeadzone(100, 100, 100, 100)).toBeNull();
+		expect(computeLookDirectionWithDeadzone(100, 100, 110, 110, 24)).toBeNull();
+		expect(computeLookDirectionWithDeadzone(100, 100, 150, 100, 24)).toBe(4);
+	});
+
+	test('matches official Codex Pet v2 frame counts (57 standard + 16 look = 73 used / 15 unused) and timings', () => {
+		const standardTotal = PET_ROW_NAMES.reduce((sum, name) => sum + getRowFrameCount(name), 0);
+		expect(standardTotal).toBe(57);
+		expect(standardTotal + 16).toBe(73);
+		expect(8 * 11 - (standardTotal + 16)).toBe(15);
+
+		expect(getRowFrameCount('idle')).toBe(6);
+		expect(getRowFrameCount('running-right')).toBe(8);
+		expect(getRowFrameCount('waving')).toBe(4);
+		expect(getRowFrameCount('jumping')).toBe(5);
+		expect(getRowFrameCount('failed')).toBe(8);
+		expect(getRowFrameCount('waiting')).toBe(6);
+		expect(getRowFrameCount('running')).toBe(6);
+		expect(getRowFrameCount('review')).toBe(6);
+
+		expect(getRowFrameDurationMs('idle', 0)).toBe(280);
+		expect(getRowFrameDurationMs('idle', 1)).toBe(110);
+		expect(getRowFrameDurationMs('idle', 5)).toBe(320);
+		expect(getRowFrameDurationMs('waving', 3)).toBe(280);
+		expect(getRowFrameDurationMs('failed', 7)).toBe(240);
 	});
 });
 

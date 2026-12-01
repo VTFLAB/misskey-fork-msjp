@@ -6,8 +6,11 @@
 import type * as Misskey from 'misskey-js';
 import { i18n } from '@/i18n.js';
 import {
+	LOOK_DEADZONE_RADIUS_PX,
 	LOOK_DIRECTIONS_COUNT,
 	PET_ROW_DEFAULT_FPS,
+	PET_ROW_FRAME_COUNTS,
+	PET_ROW_FRAME_DURATIONS_MS,
 	PET_ROW_INDEX,
 	SPRITE_ROWS_V1,
 	SPRITE_ROWS_V2,
@@ -20,6 +23,16 @@ export function getRowCount(version: 1 | 2): number {
 
 export function getRowFps(rowName: PetRowName): number {
 	return PET_ROW_DEFAULT_FPS[rowName];
+}
+
+export function getRowFrameCount(rowName: PetRowName): number {
+	return PET_ROW_FRAME_COUNTS[rowName];
+}
+
+export function getRowFrameDurationMs(rowName: PetRowName, frameIndex: number): number {
+	const durations = PET_ROW_FRAME_DURATIONS_MS[rowName];
+	const idx = ((Math.floor(frameIndex) % durations.length) + durations.length) % durations.length;
+	return durations[idx];
 }
 
 export function getRowIndex(rowName: PetRowName): number {
@@ -39,6 +52,19 @@ export function computeLookDirectionIndex(
 	const dy = pointerY - petCenterY;
 	const deg = ((Math.atan2(dx, -dy) * 180) / Math.PI + 360) % 360;
 	return Math.round(deg / 22.5) % LOOK_DIRECTIONS_COUNT;
+}
+
+export function computeLookDirectionWithDeadzone(
+	petCenterX: number,
+	petCenterY: number,
+	pointerX: number,
+	pointerY: number,
+	deadzonePx = LOOK_DEADZONE_RADIUS_PX,
+): number | null {
+	if (Math.hypot(pointerX - petCenterX, pointerY - petCenterY) < deadzonePx) {
+		return null;
+	}
+	return computeLookDirectionIndex(petCenterX, petCenterY, pointerX, pointerY);
 }
 
 export function lookDirectionToCell(dirIndex: number): { row: number; col: number } {
