@@ -10535,6 +10535,10 @@ export interface Locale extends ILocale {
              */
             "dioramaSakuraVeranda": string;
             /**
+             * おちついたカフェ
+             */
+            "dioramaCafe": string;
+            /**
              * シンプル (テーマ背景)
              */
             "dioramaMinimal": string;
@@ -20003,9 +20007,29 @@ export interface Locale extends ILocale {
          */
         "dioramaSakuraVeranda": string;
         /**
+         * おちついたカフェ
+         */
+        "dioramaCafe": string;
+        /**
          * シンプル (テーマ背景)
          */
         "dioramaMinimal": string;
+        /**
+         * オリジナルペットの作り方 (Codex 推奨)
+         */
+        "createGuideTitle": string;
+        /**
+         * 可能であれば参考になる画像と下のボタンからコピーしたプロンプトを用いて、Codex (おすすめ) でお試しください。生成された ZIP またはスプライト画像をそのままこちらへ読み込めます。
+         */
+        "createGuideDescription": string;
+        /**
+         * Codex用プロンプトをコピー
+         */
+        "copyCodexPrompt": string;
+        /**
+         * Codex用プロンプトをコピーしました
+         */
+        "promptCopied": string;
         /**
          * 設定
          */

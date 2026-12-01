@@ -11,7 +11,7 @@ export const CANONICAL_CELL_HEIGHT = 208;
 export const LOOK_DIRECTIONS_COUNT = 16;
 export const LOOK_DEADZONE_RADIUS_PX = 24;
 
-export const BUILTIN_PET_ID = 'builtin:miko';
+export const BUILTIN_PET_ID = 'builtin:misskey';
 
 export type PetRowName =
 	| 'idle'
@@ -110,6 +110,7 @@ export type DioramaThemeId =
 	| 'cozy-room'
 	| 'starry-terrace'
 	| 'sakura-veranda'
+	| 'cafe'
 	| 'minimal';
 
 export interface DioramaThemeDef {
@@ -156,8 +157,8 @@ export interface ParsedPetImport {
 export const BUILTIN_PETS: readonly StoredCodexPet[] = [
 	{
 		id: BUILTIN_PET_ID,
-		displayName: 'みこ (Miko)',
-		description: 'Misskey同梱のオリジナルCodex Pet v2マスコット。16方向の視線追従と全9種のアニメーションに対応。',
+		displayName: 'ミスキー',
+		description: 'ミント色の髪とライムのパーカーが目印の、Misskeyをイメージしたミニキャラ。',
 		spriteVersionNumber: 2,
 		spriteUrl: '/client-assets/codex-pet/default-pet/spritesheet.webp',
 		driveFileId: null,
@@ -187,6 +188,11 @@ export const DIORAMA_THEMES: readonly DioramaThemeDef[] = [
 	{
 		id: 'sakura-veranda',
 		backgroundUrl: '/client-assets/codex-pet/diorama/sakura-veranda.webp',
+		groundRatio: 0.12,
+	},
+	{
+		id: 'cafe',
+		backgroundUrl: '/client-assets/codex-pet/diorama/cafe.webp',
 		groundRatio: 0.12,
 	},
 	{
