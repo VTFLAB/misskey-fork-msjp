@@ -12,6 +12,7 @@ export const LOOK_DIRECTIONS_COUNT = 16;
 export const LOOK_DEADZONE_RADIUS_PX = 24;
 
 export const BUILTIN_PET_ID = 'builtin:misskey';
+export const CODEX_PET_ASSET_VERSION = '2';
 
 export type PetRowName =
 	| 'idle'
@@ -160,7 +161,7 @@ export const BUILTIN_PETS: readonly StoredCodexPet[] = [
 		displayName: 'ミスキー',
 		description: 'ミント色の髪とライムのパーカーが目印の、Misskeyをイメージしたミニキャラ。',
 		spriteVersionNumber: 2,
-		spriteUrl: '/client-assets/codex-pet/default-pet/spritesheet.webp',
+		spriteUrl: `/client-assets/codex-pet/default-pet/spritesheet.webp?v=${CODEX_PET_ASSET_VERSION}`,
 		driveFileId: null,
 		width: SPRITE_COLS * CANONICAL_CELL_WIDTH,
 		height: SPRITE_ROWS_V2 * CANONICAL_CELL_HEIGHT,
@@ -172,27 +173,27 @@ export const BUILTIN_PETS: readonly StoredCodexPet[] = [
 export const DIORAMA_THEMES: readonly DioramaThemeDef[] = [
 	{
 		id: 'meadow',
-		backgroundUrl: '/client-assets/codex-pet/diorama/meadow.webp',
+		backgroundUrl: `/client-assets/codex-pet/diorama/meadow.webp?v=${CODEX_PET_ASSET_VERSION}`,
 		groundRatio: 0.12,
 	},
 	{
 		id: 'cozy-room',
-		backgroundUrl: '/client-assets/codex-pet/diorama/cozy-room.webp',
+		backgroundUrl: `/client-assets/codex-pet/diorama/cozy-room.webp?v=${CODEX_PET_ASSET_VERSION}`,
 		groundRatio: 0.12,
 	},
 	{
 		id: 'starry-terrace',
-		backgroundUrl: '/client-assets/codex-pet/diorama/starry-terrace.webp',
+		backgroundUrl: `/client-assets/codex-pet/diorama/starry-terrace.webp?v=${CODEX_PET_ASSET_VERSION}`,
 		groundRatio: 0.12,
 	},
 	{
 		id: 'sakura-veranda',
-		backgroundUrl: '/client-assets/codex-pet/diorama/sakura-veranda.webp',
+		backgroundUrl: `/client-assets/codex-pet/diorama/sakura-veranda.webp?v=${CODEX_PET_ASSET_VERSION}`,
 		groundRatio: 0.12,
 	},
 	{
 		id: 'cafe',
-		backgroundUrl: '/client-assets/codex-pet/diorama/cafe.webp',
+		backgroundUrl: `/client-assets/codex-pet/diorama/cafe.webp?v=${CODEX_PET_ASSET_VERSION}`,
 		groundRatio: 0.12,
 	},
 	{
