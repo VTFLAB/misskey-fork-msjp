@@ -19,7 +19,7 @@ export const Default = {
 		};
 	},
 	args: {
-		src: '/client-assets/codex-pet/default-pet/spritesheet.webp',
+		src: '/client-assets/codex-pet/default-pet/spritesheet.webp?v=2',
 		spriteVersion: 2,
 		rowName: 'idle',
 		width: 144,

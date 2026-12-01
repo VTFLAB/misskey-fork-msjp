@@ -182,6 +182,7 @@ describe('Codex Pet v2 look direction & cell mapping', () => {
 		expect(BUILTIN_PETS[0].id).toBe('builtin:misskey');
 		expect(BUILTIN_PETS[0].displayName).toBe('ミスキー');
 		expect(BUILTIN_PETS[0].spriteVersionNumber).toBe(2);
+		expect(BUILTIN_PETS[0].spriteUrl).toBe('/client-assets/codex-pet/default-pet/spritesheet.webp?v=2');
 
 		expect(DIORAMA_THEMES.map(d => d.id)).toEqual([
 			'meadow',
@@ -191,7 +192,7 @@ describe('Codex Pet v2 look direction & cell mapping', () => {
 			'cafe',
 			'minimal',
 		]);
-		expect(DIORAMA_THEMES.find(d => d.id === 'cafe')?.backgroundUrl).toBe('/client-assets/codex-pet/diorama/cafe.webp');
+		expect(DIORAMA_THEMES.find(d => d.id === 'cafe')?.backgroundUrl).toBe('/client-assets/codex-pet/diorama/cafe.webp?v=2');
 
 		expect(CODEX_PET_CREATION_PROMPT).toContain('1536 x 2288');
 		expect(CODEX_PET_CREATION_PROMPT).toContain('spriteVersionNumber');
