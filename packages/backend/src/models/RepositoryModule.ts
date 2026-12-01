@@ -28,6 +28,7 @@ import {
 	MiDriveFile,
 	MiDriveFolder,
 	MiEmoji,
+	MiEmojiRequest,
 	MiFlash,
 	MiFlashLike,
 	MiFollowing,
@@ -600,6 +601,12 @@ const $userFeedbacksRepository: Provider = {
 	inject: [DI.db],
 };
 
+const $emojiRequestsRepository: Provider = {
+	provide: DI.emojiRequestsRepository,
+	useFactory: (db: DataSource) => db.getRepository(MiEmojiRequest).extend(miRepository as MiRepository<MiEmojiRequest>),
+	inject: [DI.db],
+};
+
 const $twitchAccountsRepository: Provider = {
 	provide: DI.twitchAccountsRepository,
 	useFactory: (db: DataSource) => db.getRepository(MiTwitchAccount).extend(miRepository as MiRepository<MiTwitchAccount>),
@@ -728,6 +735,7 @@ const $googleAccountsRepository: Provider = {
 		$craftPlayerStatesRepository,
 		$updateInfosRepository,
 		$userFeedbacksRepository,
+		$emojiRequestsRepository,
 		$twitchAccountsRepository,
 		$twitchStreamsRepository,
 		$twitchStreamCommentsRepository,
@@ -820,6 +828,7 @@ const $googleAccountsRepository: Provider = {
 		$craftPlayerStatesRepository,
 		$updateInfosRepository,
 		$userFeedbacksRepository,
+		$emojiRequestsRepository,
 		$twitchAccountsRepository,
 		$twitchStreamsRepository,
 		$twitchStreamCommentsRepository,

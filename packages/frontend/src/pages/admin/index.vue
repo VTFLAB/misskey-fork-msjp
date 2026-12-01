@@ -132,6 +132,11 @@ const menuDef = computed<SuperMenuDef[]>(() => [{
 		to: '/admin/emojis2',
 		active: currentPage.value?.route.name === 'emojis2',
 	}, {
+		icon: 'ti ti-inbox',
+		text: i18n.ts._emojiRequests.adminTitle,
+		to: '/admin/emoji-requests',
+		active: currentPage.value?.route.name === 'adminEmojiRequests',
+	}, {
 		icon: 'ti ti-sparkles',
 		text: i18n.ts.avatarDecorations,
 		to: '/admin/avatar-decorations',

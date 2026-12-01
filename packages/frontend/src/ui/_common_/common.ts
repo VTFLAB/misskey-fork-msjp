@@ -27,6 +27,11 @@ function toolsMenuItems(): MenuItem[] {
 		to: '/clicker',
 		text: '🍪👈',
 		icon: 'ti ti-cookie',
+	}, {
+		type: 'link',
+		to: '/emoji-maker',
+		text: i18n.ts._emojiMaker.title,
+		icon: 'ti ti-mood-edit',
 	}];
 
 	if ($i && ($i.isAdmin || $i.policies.canManageCustomEmojis)) {

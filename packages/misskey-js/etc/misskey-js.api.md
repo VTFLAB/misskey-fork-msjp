@@ -215,6 +215,24 @@ type AdminEmojiListResponse = operations['admin___emoji___list']['responses']['2
 type AdminEmojiRemoveAliasesBulkRequest = operations['admin___emoji___remove-aliases-bulk']['requestBody']['content']['application/json'];
 
 // @public (undocumented)
+type AdminEmojiRequestsApproveRequest = operations['admin___emoji-requests___approve']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
+type AdminEmojiRequestsApproveResponse = operations['admin___emoji-requests___approve']['responses']['200']['content']['application/json'];
+
+// @public (undocumented)
+type AdminEmojiRequestsListRequest = operations['admin___emoji-requests___list']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
+type AdminEmojiRequestsListResponse = operations['admin___emoji-requests___list']['responses']['200']['content']['application/json'];
+
+// @public (undocumented)
+type AdminEmojiRequestsRejectRequest = operations['admin___emoji-requests___reject']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
+type AdminEmojiRequestsRejectResponse = operations['admin___emoji-requests___reject']['responses']['200']['content']['application/json'];
+
+// @public (undocumented)
 type AdminEmojiSetAliasesBulkRequest = operations['admin___emoji___set-aliases-bulk']['requestBody']['content']['application/json'];
 
 // @public (undocumented)
@@ -1550,6 +1568,9 @@ type CraftWorldsRequest = operations['craft___worlds']['requestBody']['content']
 type CraftWorldsResponse = operations['craft___worlds']['responses']['200']['content']['application/json'];
 
 // @public (undocumented)
+type CustomEmojiRequest = components['schemas']['CustomEmojiRequest'];
+
+// @public (undocumented)
 type DateString = string;
 
 // @public (undocumented)
@@ -1695,6 +1716,24 @@ type EmojiDetailedAdmin = components['schemas']['EmojiDetailedAdmin'];
 
 // @public (undocumented)
 type EmojiRequest = operations['emoji']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
+type EmojiRequestsCancelRequest = operations['emoji-requests___cancel']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
+type EmojiRequestsCancelResponse = operations['emoji-requests___cancel']['responses']['200']['content']['application/json'];
+
+// @public (undocumented)
+type EmojiRequestsCreateRequest = operations['emoji-requests___create']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
+type EmojiRequestsCreateResponse = operations['emoji-requests___create']['responses']['200']['content']['application/json'];
+
+// @public (undocumented)
+type EmojiRequestsListRequest = operations['emoji-requests___list']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
+type EmojiRequestsListResponse = operations['emoji-requests___list']['responses']['200']['content']['application/json'];
 
 // @public (undocumented)
 type EmojiResponse = operations['emoji']['responses']['200']['content']['application/json'];
@@ -1872,6 +1911,12 @@ declare namespace entities {
         AdminDriveShowFileRequest,
         AdminDriveShowFileResponse,
         AdminEarthquakeSendCancelRequest,
+        AdminEmojiRequestsApproveRequest,
+        AdminEmojiRequestsApproveResponse,
+        AdminEmojiRequestsListRequest,
+        AdminEmojiRequestsListResponse,
+        AdminEmojiRequestsRejectRequest,
+        AdminEmojiRequestsRejectResponse,
         AdminEmojiAddRequest,
         AdminEmojiAddResponse,
         AdminEmojiAddAliasesBulkRequest,
@@ -2188,6 +2233,12 @@ declare namespace entities {
         EmailAddressAvailableResponse,
         EmojiRequest,
         EmojiResponse,
+        EmojiRequestsCancelRequest,
+        EmojiRequestsCancelResponse,
+        EmojiRequestsCreateRequest,
+        EmojiRequestsCreateResponse,
+        EmojiRequestsListRequest,
+        EmojiRequestsListResponse,
         EmojisResponse,
         EndpointRequest,
         EndpointResponse,
@@ -2701,7 +2752,8 @@ declare namespace entities {
         ChatRoomInvitation,
         ChatRoomMembership,
         UpdateInfo,
-        UserFeedback
+        UserFeedback,
+        CustomEmojiRequest
     }
 }
 export { entities }
@@ -3741,7 +3793,7 @@ type Notification_2 = components['schemas']['Notification'];
 type NotificationsCreateRequest = operations['notifications___create']['requestBody']['content']['application/json'];
 
 // @public (undocumented)
-export const notificationTypes: readonly ["note", "follow", "mention", "reply", "renote", "quote", "reaction", "pollEnded", "scheduledNotePosted", "scheduledNotePostFailed", "receiveFollowRequest", "followRequestAccepted", "app", "roleAssigned", "chatRoomInvitationReceived", "achievementEarned", "exportCompleted", "test", "login", "createToken", "updateInfo", "earthquakeAlert", "twitchLiveStreamStarted", "googleAuthExpired", "feedbackReceived", "newAbuseUserReport"];
+export const notificationTypes: readonly ["note", "follow", "mention", "reply", "renote", "quote", "reaction", "pollEnded", "scheduledNotePosted", "scheduledNotePostFailed", "receiveFollowRequest", "followRequestAccepted", "app", "roleAssigned", "chatRoomInvitationReceived", "achievementEarned", "exportCompleted", "test", "login", "createToken", "updateInfo", "earthquakeAlert", "twitchLiveStreamStarted", "googleAuthExpired", "feedbackReceived", "emojiRequestReceived", "emojiRequestResolved", "newAbuseUserReport"];
 
 // @public (undocumented)
 type NowplayingMisskeyLabelResponse = operations['nowplaying___misskey-label']['responses']['200']['content']['application/json'];

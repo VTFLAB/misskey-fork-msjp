@@ -578,6 +578,53 @@ export const packedNotificationSchema = {
 			},
 		},
 	}, {
+		type: 'object',
+		properties: {
+			...baseSchema.properties,
+			type: {
+				type: 'string',
+				optional: false, nullable: false,
+				enum: ['emojiRequestReceived'],
+			},
+			requestId: {
+				type: 'string',
+				optional: false, nullable: false,
+				format: 'id',
+			},
+			emojiName: {
+				type: 'string',
+				optional: false, nullable: false,
+			},
+		},
+	}, {
+		type: 'object',
+		properties: {
+			...baseSchema.properties,
+			type: {
+				type: 'string',
+				optional: false, nullable: false,
+				enum: ['emojiRequestResolved'],
+			},
+			requestId: {
+				type: 'string',
+				optional: false, nullable: false,
+				format: 'id',
+			},
+			emojiName: {
+				type: 'string',
+				optional: false, nullable: false,
+			},
+			decision: {
+				type: 'string',
+				optional: false, nullable: false,
+				enum: ['approved', 'rejected'],
+			},
+			reviewComment: {
+				type: 'string',
+				optional: false, nullable: true,
+			},
+		},
+	}, {
 		// JUICE: 通報が新しく来たとき。通報コメント・通報者はPII保護のため含めない
 		type: 'object',
 		properties: {

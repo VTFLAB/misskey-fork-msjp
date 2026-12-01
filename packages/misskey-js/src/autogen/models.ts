@@ -72,3 +72,4 @@ export type ChatRoomInvitation = components['schemas']['ChatRoomInvitation'];
 export type ChatRoomMembership = components['schemas']['ChatRoomMembership'];
 export type UpdateInfo = components['schemas']['UpdateInfo'];
 export type UserFeedback = components['schemas']['UserFeedback'];
+export type CustomEmojiRequest = components['schemas']['CustomEmojiRequest'];

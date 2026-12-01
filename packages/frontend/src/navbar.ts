@@ -83,6 +83,11 @@ export const navbarItemDef = reactive<{
 		icon: 'ti ti-message-report',
 		to: '/feedback',
 	},
+	emojiMaker: {
+		title: i18n.ts._emojiMaker.title,
+		icon: 'ti ti-mood-edit',
+		to: '/emoji-maker',
+	},
 	liveStreams: {
 		title: i18n.ts._liveChannel.liveChannels,
 		icon: 'ti ti-broadcast',

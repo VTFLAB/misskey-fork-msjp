@@ -209,6 +209,12 @@ globalThis.addEventListener('notificationclick', (ev: ServiceWorkerGlobalScopeEv
 							case 'feedbackReceived':
 								client = await swos.openClient('push', '/admin/feedback', loginId);
 								break;
+							case 'emojiRequestReceived':
+								client = await swos.openClient('push', '/admin/emoji-requests', loginId);
+								break;
+							case 'emojiRequestResolved':
+								client = await swos.openClient('push', '/emoji-maker?tab=requests', loginId);
+								break;
 							default:
 								if ('note' in data.body) {
 									client = await swos.openNote(data.body.note.id, loginId);

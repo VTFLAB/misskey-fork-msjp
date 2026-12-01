@@ -45,6 +45,12 @@ import type {
 	AdminDriveShowFileRequest,
 	AdminDriveShowFileResponse,
 	AdminEarthquakeSendCancelRequest,
+	AdminEmojiRequestsApproveRequest,
+	AdminEmojiRequestsApproveResponse,
+	AdminEmojiRequestsListRequest,
+	AdminEmojiRequestsListResponse,
+	AdminEmojiRequestsRejectRequest,
+	AdminEmojiRequestsRejectResponse,
 	AdminEmojiAddRequest,
 	AdminEmojiAddResponse,
 	AdminEmojiAddAliasesBulkRequest,
@@ -361,6 +367,12 @@ import type {
 	EmailAddressAvailableResponse,
 	EmojiRequest,
 	EmojiResponse,
+	EmojiRequestsCancelRequest,
+	EmojiRequestsCancelResponse,
+	EmojiRequestsCreateRequest,
+	EmojiRequestsCreateResponse,
+	EmojiRequestsListRequest,
+	EmojiRequestsListResponse,
 	EmojisResponse,
 	EndpointRequest,
 	EndpointResponse,
@@ -838,6 +850,9 @@ export type Endpoints = {
 	'admin/drive/files': { req: AdminDriveFilesRequest; res: AdminDriveFilesResponse };
 	'admin/drive/show-file': { req: AdminDriveShowFileRequest; res: AdminDriveShowFileResponse };
 	'admin/earthquake/send-cancel': { req: AdminEarthquakeSendCancelRequest; res: EmptyResponse };
+	'admin/emoji-requests/approve': { req: AdminEmojiRequestsApproveRequest; res: AdminEmojiRequestsApproveResponse };
+	'admin/emoji-requests/list': { req: AdminEmojiRequestsListRequest; res: AdminEmojiRequestsListResponse };
+	'admin/emoji-requests/reject': { req: AdminEmojiRequestsRejectRequest; res: AdminEmojiRequestsRejectResponse };
 	'admin/emoji/add': { req: AdminEmojiAddRequest; res: AdminEmojiAddResponse };
 	'admin/emoji/add-aliases-bulk': { req: AdminEmojiAddAliasesBulkRequest; res: EmptyResponse };
 	'admin/emoji/copy': { req: AdminEmojiCopyRequest; res: AdminEmojiCopyResponse };
@@ -1042,6 +1057,9 @@ export type Endpoints = {
 	'earthquake/history': { req: EmptyRequest; res: EarthquakeHistoryResponse };
 	'email-address/available': { req: EmailAddressAvailableRequest; res: EmailAddressAvailableResponse };
 	'emoji': { req: EmojiRequest; res: EmojiResponse };
+	'emoji-requests/cancel': { req: EmojiRequestsCancelRequest; res: EmojiRequestsCancelResponse };
+	'emoji-requests/create': { req: EmojiRequestsCreateRequest; res: EmojiRequestsCreateResponse };
+	'emoji-requests/list': { req: EmojiRequestsListRequest; res: EmojiRequestsListResponse };
 	'emojis': { req: EmptyRequest; res: EmojisResponse };
 	'endpoint': { req: EndpointRequest; res: EndpointResponse };
 	'endpoints': { req: EmptyRequest; res: EndpointsResponse };

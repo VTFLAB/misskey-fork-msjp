@@ -239,6 +239,16 @@ export class NotificationEntityService implements OnModuleInit {
 				feedbackType: notification.feedbackType,
 				title: notification.title,
 			} : {}),
+			...(notification.type === 'emojiRequestReceived' ? {
+				requestId: notification.requestId,
+				emojiName: notification.emojiName,
+			} : {}),
+			...(notification.type === 'emojiRequestResolved' ? {
+				requestId: notification.requestId,
+				emojiName: notification.emojiName,
+				decision: notification.decision,
+				reviewComment: notification.reviewComment,
+			} : {}),
 			...(targetUserIfNeed != null ? { targetUser: targetUserIfNeed } : {}),
 			...(notification.type === 'newAbuseUserReport' ? {
 				reportId: notification.reportId,

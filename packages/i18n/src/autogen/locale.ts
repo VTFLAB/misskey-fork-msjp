@@ -11490,6 +11490,18 @@ export interface Locale extends ILocale {
          */
         "feedbackReceived": string;
         /**
+         * 新しいカスタム絵文字の登録申請が届きました
+         */
+        "emojiRequestReceived": string;
+        /**
+         * カスタム絵文字の登録申請が承認されました
+         */
+        "emojiRequestApproved": string;
+        /**
+         * カスタム絵文字の登録申請が見送られました
+         */
+        "emojiRequestRejected": string;
+        /**
          * {target}との連携がGoogleに拒否されたため解除されました。配信アーカイブを保存するには、配信設定から再連携してください。
          */
         "googleAuthExpiredDescription": ParameterizedString<"target">;
@@ -11602,6 +11614,14 @@ export interface Locale extends ILocale {
              * 新着のバグ報告・要望 (モデレーター向け)
              */
             "feedbackReceived": string;
+            /**
+             * 新着の絵文字申請 (モデレーター向け)
+             */
+            "emojiRequestReceived": string;
+            /**
+             * 絵文字申請の審査結果
+             */
+            "emojiRequestResolved": string;
             /**
              * 通報が届いた(モデレーター向け)
              */
@@ -18588,5 +18608,967 @@ export interface Locale extends ILocale {
          * サーバー経由で再生中
          */
         "viaServer": string;
+    };
+    "_emojiMaker": {
+        /**
+         * 絵文字メーカー
+         */
+        "title": string;
+        /**
+         * 絵文字メーカーを開く
+         */
+        "openMaker": string;
+        /**
+         * 端末内だけでカスタム絵文字を作成して、登録申請や保存が行えます
+         */
+        "subtitle": string;
+        /**
+         * 描画・変換・アニメーション生成・保存はすべてお使いのブラウザ内で完結します。申請を送るときだけサーバーへ送信されます。
+         */
+        "localNotice": string;
+        /**
+         * 作成
+         */
+        "tabCreate": string;
+        /**
+         * 申請履歴
+         */
+        "tabRequests": string;
+        /**
+         * 文字
+         */
+        "modeText": string;
+        /**
+         * 画像
+         */
+        "modeImage": string;
+        /**
+         * パーツ
+         */
+        "modeParts": string;
+        /**
+         * お絵描き
+         */
+        "modeDraw": string;
+        /**
+         * 文字
+         */
+        "textLabel": string;
+        /**
+         * 定型プリセット
+         */
+        "textPresets": string;
+        /**
+         * フォント
+         */
+        "fontFamily": string;
+        /**
+         * ゴシック体
+         */
+        "fontSans": string;
+        /**
+         * 明朝体
+         */
+        "fontSerif": string;
+        /**
+         * 等幅
+         */
+        "fontMono": string;
+        /**
+         * 太さ
+         */
+        "fontWeight": string;
+        /**
+         * 標準
+         */
+        "fontWeightNormal": string;
+        /**
+         * 太字
+         */
+        "fontWeightBold": string;
+        /**
+         * 極太
+         */
+        "fontWeightBlack": string;
+        /**
+         * 斜体
+         */
+        "italic": string;
+        /**
+         * 配置モード
+         */
+        "fitMode": string;
+        /**
+         * 枠いっぱい (MEGAMOJI風)
+         */
+        "fitMegamoji": string;
+        /**
+         * 比率維持
+         */
+        "fitContain": string;
+        /**
+         * 文字揃え
+         */
+        "align": string;
+        /**
+         * 左
+         */
+        "alignLeft": string;
+        /**
+         * 中央
+         */
+        "alignCenter": string;
+        /**
+         * 右
+         */
+        "alignRight": string;
+        /**
+         * 縦書き
+         */
+        "verticalText": string;
+        /**
+         * 行間
+         */
+        "lineHeight": string;
+        /**
+         * 文字間隔
+         */
+        "letterSpacing": string;
+        /**
+         * 塗り方
+         */
+        "fillType": string;
+        /**
+         * 単色
+         */
+        "fillSolid": string;
+        /**
+         * グラデーション
+         */
+        "fillGradient": string;
+        /**
+         * 虹色
+         */
+        "fillRainbow": string;
+        /**
+         * 文字色
+         */
+        "fillColor": string;
+        /**
+         * 文字色 2
+         */
+        "fillColor2": string;
+        /**
+         * 角度
+         */
+        "gradientAngle": string;
+        /**
+         * フチ幅
+         */
+        "strokeWidth": string;
+        /**
+         * フチ色
+         */
+        "strokeColor": string;
+        /**
+         * 外側フチ幅
+         */
+        "stroke2Width": string;
+        /**
+         * 外側フチ色
+         */
+        "stroke2Color": string;
+        /**
+         * 文字の影
+         */
+        "textShadow": string;
+        /**
+         * 背景
+         */
+        "bgType": string;
+        /**
+         * 透過
+         */
+        "bgTransparent": string;
+        /**
+         * ベタ塗り
+         */
+        "bgSolid": string;
+        /**
+         * 角丸バッジ
+         */
+        "bgRounded": string;
+        /**
+         * 背景色
+         */
+        "bgColor": string;
+        /**
+         * 余白
+         */
+        "padding": string;
+        /**
+         * 画像をドロップ、ファイルを選択、または貼り付け (Ctrl+V)
+         */
+        "imageDropHint": string;
+        /**
+         * 画像を選択
+         */
+        "selectImage": string;
+        /**
+         * 動画・HEIC をスタジオで変換
+         */
+        "openMediaStudio": string;
+        /**
+         * 収め方
+         */
+        "imageFit": string;
+        /**
+         * 全体を入れる
+         */
+        "imageFitContain": string;
+        /**
+         * 枠いっぱいに切り抜き
+         */
+        "imageFitCover": string;
+        /**
+         * 引き伸ばす
+         */
+        "imageFitStretch": string;
+        /**
+         * 拡大率
+         */
+        "scale": string;
+        /**
+         * 横位置
+         */
+        "offsetX": string;
+        /**
+         * 縦位置
+         */
+        "offsetY": string;
+        /**
+         * 回転
+         */
+        "rotation": string;
+        /**
+         * 左右反転
+         */
+        "flipX": string;
+        /**
+         * 上下反転
+         */
+        "flipY": string;
+        /**
+         * 背景色の透過 (クロマキー)
+         */
+        "chromaKey": string;
+        /**
+         * 左上角の色を取得
+         */
+        "chromaKeyPickCorner": string;
+        /**
+         * 透過する色
+         */
+        "chromaKeyColor": string;
+        /**
+         * しきい値
+         */
+        "chromaKeyTolerance": string;
+        /**
+         * 境界のぼかし
+         */
+        "chromaKeyFeather": string;
+        /**
+         * 透明余白を自動トリミング
+         */
+        "autoTrim": string;
+        /**
+         * 明るさ
+         */
+        "brightness": string;
+        /**
+         * コントラスト
+         */
+        "contrast": string;
+        /**
+         * 彩度
+         */
+        "saturate": string;
+        /**
+         * 色相
+         */
+        "hue": string;
+        /**
+         * 重ね文字
+         */
+        "overlayText": string;
+        /**
+         * 例: 尊い
+         */
+        "overlayTextPlaceholder": string;
+        /**
+         * 文字位置
+         */
+        "overlayTextPos": string;
+        /**
+         * 上
+         */
+        "posTop": string;
+        /**
+         * 中央
+         */
+        "posCenter": string;
+        /**
+         * 下
+         */
+        "posBottom": string;
+        /**
+         * 組み合わせプリセット
+         */
+        "partsPresets": string;
+        /**
+         * ベース
+         */
+        "partCategoryBase": string;
+        /**
+         * 目
+         */
+        "partCategoryEyes": string;
+        /**
+         * 口
+         */
+        "partCategoryMouth": string;
+        /**
+         * 眉
+         */
+        "partCategoryBrows": string;
+        /**
+         * ほっぺ・記号
+         */
+        "partCategoryCheeksFx": string;
+        /**
+         * 小物
+         */
+        "partCategoryAccessories": string;
+        /**
+         * 文字
+         */
+        "partCategoryText": string;
+        /**
+         * クリックしてパーツを追加・入れ替え
+         */
+        "partsAddHint": string;
+        /**
+         * 選択中のパーツ
+         */
+        "partsSelected": string;
+        /**
+         * 構成パーツ一覧
+         */
+        "partsLayerList": string;
+        /**
+         * スタンプ文字
+         */
+        "partsStampText": string;
+        /**
+         * メイン色
+         */
+        "partsColorMain": string;
+        /**
+         * サブ色
+         */
+        "partsColorSub": string;
+        /**
+         * 線色
+         */
+        "partsColorStroke": string;
+        /**
+         * 前面へ
+         */
+        "partsMoveUp": string;
+        /**
+         * 背面へ
+         */
+        "partsMoveDown": string;
+        /**
+         * お絵描きモードへ展開 (レイヤー化)
+         */
+        "partsToDraw": string;
+        /**
+         * テンプレート
+         */
+        "drawTemplates": string;
+        /**
+         * テンプレートから開始
+         */
+        "drawTemplateSelect": string;
+        /**
+         * 選択・移動
+         */
+        "drawToolSelect": string;
+        /**
+         * ブラシ
+         */
+        "drawToolBrush": string;
+        /**
+         * 消しゴム
+         */
+        "drawToolEraser": string;
+        /**
+         * 塗りつぶし
+         */
+        "drawToolFill": string;
+        /**
+         * 図形
+         */
+        "drawToolShape": string;
+        /**
+         * テキスト
+         */
+        "drawToolText": string;
+        /**
+         * スポイト
+         */
+        "drawToolEyedropper": string;
+        /**
+         * 図形の種類
+         */
+        "drawShapeType": string;
+        /**
+         * 四角
+         */
+        "shapeRect": string;
+        /**
+         * 角丸四角
+         */
+        "shapeRoundRect": string;
+        /**
+         * 円・楕円
+         */
+        "shapeEllipse": string;
+        /**
+         * 直線
+         */
+        "shapeLine": string;
+        /**
+         * 星
+         */
+        "shapeStar": string;
+        /**
+         * ハート
+         */
+        "shapeHeart": string;
+        /**
+         * 吹き出し
+         */
+        "shapeBubble": string;
+        /**
+         * 元に戻す
+         */
+        "drawUndo": string;
+        /**
+         * やり直す
+         */
+        "drawRedo": string;
+        /**
+         * 太さ
+         */
+        "drawBrushSize": string;
+        /**
+         * 描画色
+         */
+        "drawColor": string;
+        /**
+         * 枠線色
+         */
+        "drawStrokeColor": string;
+        /**
+         * 枠線幅
+         */
+        "drawStrokeWidth": string;
+        /**
+         * 塗りつぶしあり
+         */
+        "drawFillEnabled": string;
+        /**
+         * 左右対称
+         */
+        "drawMirrorX": string;
+        /**
+         * グリッド
+         */
+        "drawGrid": string;
+        /**
+         * ドット絵モード
+         */
+        "drawPixelMode": string;
+        /**
+         * 100%
+         */
+        "drawZoomReset": string;
+        /**
+         * レイヤー
+         */
+        "layersTitle": string;
+        /**
+         * 描画レイヤー追加
+         */
+        "layerAddRaster": string;
+        /**
+         * テキストレイヤー追加
+         */
+        "layerAddText": string;
+        /**
+         * レイヤー複製
+         */
+        "layerDuplicate": string;
+        /**
+         * 下に結合
+         */
+        "layerMergeDown": string;
+        /**
+         * ラスタライズ
+         */
+        "layerRasterize": string;
+        /**
+         * 削除
+         */
+        "layerDelete": string;
+        /**
+         * 不透明度
+         */
+        "layerOpacity": string;
+        /**
+         * 合成モード
+         */
+        "layerBlendMode": string;
+        /**
+         * 通常
+         */
+        "blendNormal": string;
+        /**
+         * 乗算
+         */
+        "blendMultiply": string;
+        /**
+         * スクリーン
+         */
+        "blendScreen": string;
+        /**
+         * オーバーレイ
+         */
+        "blendOverlay": string;
+        /**
+         * ロック中のレイヤーには描画できません
+         */
+        "layerLockedHint": string;
+        /**
+         * 選択ツールで位置・サイズ変更、またはラスタライズして直接描画できます
+         */
+        "layerVectorDrawHint": string;
+        /**
+         * ローカル保存・流用
+         */
+        "projectsTitle": string;
+        /**
+         * ローカルに保存
+         */
+        "projectSave": string;
+        /**
+         * 別名で複製 (流用)
+         */
+        "projectSaveAsNew": string;
+        /**
+         * 保存済みを開く
+         */
+        "projectLoadOpen": string;
+        /**
+         * 作品名 (例: にゃんぷっぷー_ベース)
+         */
+        "projectNamePlaceholder": string;
+        /**
+         * 端末内に保存しました
+         */
+        "projectSavedToast": string;
+        /**
+         * 複製して新しいバリエーションを作りました
+         */
+        "projectDuplicatedToast": string;
+        /**
+         * 保存された作品はまだありません。ベース絵文字を保存すると、複製して表情差分を量産できます。
+         */
+        "projectEmpty": string;
+        /**
+         * JSON書き出し
+         */
+        "projectExportJson": string;
+        /**
+         * JSON読み込み
+         */
+        "projectImportJson": string;
+        /**
+         * 開く
+         */
+        "projectLoad": string;
+        /**
+         * 複製して流用
+         */
+        "projectDuplicate": string;
+        /**
+         * 保存した作品「{name}」を削除しますか？
+         */
+        "projectConfirmDelete": ParameterizedString<"name">;
+        /**
+         * アニメーション・エフェクト
+         */
+        "animationTitle": string;
+        /**
+         * アニメーション
+         */
+        "animationType": string;
+        /**
+         * なし (静止画)
+         */
+        "animNone": string;
+        /**
+         * バウンド
+         */
+        "animBounce": string;
+        /**
+         * ジャンプ
+         */
+        "animJump": string;
+        /**
+         * 左右シェイク
+         */
+        "animShake": string;
+        /**
+         * ぶるぶる震える
+         */
+        "animVibrate": string;
+        /**
+         * 回転
+         */
+        "animSpin": string;
+        /**
+         * 逆回転
+         */
+        "animSpinReverse": string;
+        /**
+         * ゆらゆら
+         */
+        "animWobble": string;
+        /**
+         * 鼓動 (拡大縮小)
+         */
+        "animPulse": string;
+        /**
+         * ぷるぷる
+         */
+        "animJelly": string;
+        /**
+         * 左に流れる
+         */
+        "animSlideLeft": string;
+        /**
+         * 上に流れる
+         */
+        "animSlideUp": string;
+        /**
+         * ゲーミング虹色
+         */
+        "animRainbow": string;
+        /**
+         * 点滅
+         */
+        "animBlink": string;
+        /**
+         * 波揺れ
+         */
+        "animWave": string;
+        /**
+         * くるくる反転
+         */
+        "animFlipX": string;
+        /**
+         * ぽよん
+         */
+        "animPop": string;
+        /**
+         * FPS
+         */
+        "animFps": string;
+        /**
+         * フレーム数
+         */
+        "animFrames": string;
+        /**
+         * 強さ
+         */
+        "animIntensity": string;
+        /**
+         * 外枠フチ取り
+         */
+        "effectOutline": string;
+        /**
+         * 外枠色
+         */
+        "effectOutlineColor": string;
+        /**
+         * 外枠太さ
+         */
+        "effectOutlineWidth": string;
+        /**
+         * ドロップシャドウ
+         */
+        "effectShadow": string;
+        /**
+         * 集中線
+         */
+        "effectSpeedlines": string;
+        /**
+         * キラキラ
+         */
+        "effectSparkle": string;
+        /**
+         * ネオン発光
+         */
+        "effectNeon": string;
+        /**
+         * グリッチ
+         */
+        "effectGlitch": string;
+        /**
+         * ドット荒く
+         */
+        "effectPixelate": string;
+        /**
+         * 色調
+         */
+        "effectColorFilter": string;
+        /**
+         * なし
+         */
+        "colorNone": string;
+        /**
+         * モノクロ
+         */
+        "colorMono": string;
+        /**
+         * セピア
+         */
+        "colorSepia": string;
+        /**
+         * 色相回転
+         */
+        "effectHueShift": string;
+        /**
+         * プレビュー
+         */
+        "previewTitle": string;
+        /**
+         * 透過
+         */
+        "previewBgChecker": string;
+        /**
+         * ライト
+         */
+        "previewBgLight": string;
+        /**
+         * ダーク
+         */
+        "previewBgDark": string;
+        /**
+         * 128px
+         */
+        "previewSizeLarge": string;
+        /**
+         * ノート
+         */
+        "previewSizeNote": string;
+        /**
+         * リアクション
+         */
+        "previewSizeReaction": string;
+        /**
+         * 書き出し形式
+         */
+        "exportFormat": string;
+        /**
+         * サイズ
+         */
+        "exportSize": string;
+        /**
+         * 端末にダウンロード
+         */
+        "downloadImage": string;
+        /**
+         * サーバーへ登録申請
+         */
+        "submitRequest": string;
+        /**
+         * カスタム絵文字の登録申請
+         */
+        "submitDialogTitle": string;
+        /**
+         * 絵文字の作成とダウンロードはログイン不要で利用できます。このサーバーへの登録申請を送るにはログインしてください。
+         */
+        "loginRequiredToSubmit": string;
+        /**
+         * 絵文字名 (半角英数字と _)
+         */
+        "emojiName": string;
+        /**
+         * 例: msjp_nyan_happy
+         */
+        "emojiNamePlaceholder": string;
+        /**
+         * 半角英数字とアンダースコア (_) のみ使用できます
+         */
+        "emojiNameInvalid": string;
+        /**
+         * 同じ名前のカスタム絵文字が既に登録されています
+         */
+        "emojiNameDuplicate": string;
+        /**
+         * カテゴリ
+         */
+        "emojiCategory": string;
+        /**
+         * エイリアス / タグ (スペース区切り)
+         */
+        "emojiAliases": string;
+        /**
+         * 例: nyan happy egao
+         */
+        "emojiAliasesPlaceholder": string;
+        /**
+         * ライセンス・クレジット (任意)
+         */
+        "emojiLicense": string;
+        /**
+         * 例: 自作 / CC0 など
+         */
+        "emojiLicensePlaceholder": string;
+        /**
+         * 閲覧注意 (センシティブ)
+         */
+        "emojiSensitive": string;
+        /**
+         * ローカルのみ (連合先に公開しない)
+         */
+        "emojiLocalOnly": string;
+        /**
+         * 申請メモ (任意)
+         */
+        "requestComment": string;
+        /**
+         * 使い道や補足があれば入力してください
+         */
+        "requestCommentPlaceholder": string;
+        /**
+         * 申請を送信する
+         */
+        "submitSend": string;
+        /**
+         * 管理者として直接登録
+         */
+        "registerDirectAdmin": string;
+        /**
+         * 絵文字「:{name}:」の登録申請を送信しました。管理者の承認後に利用できるようになります。
+         */
+        "submittedSuccess": ParameterizedString<"name">;
+        /**
+         * カスタム絵文字「:{name}:」を登録しました。
+         */
+        "registeredDirectSuccess": ParameterizedString<"name">;
+    };
+    "_emojiRequests": {
+        /**
+         * 送信した絵文字申請
+         */
+        "myRequestsTitle": string;
+        /**
+         * まだ絵文字の登録申請はありません。
+         */
+        "myRequestsEmpty": string;
+        /**
+         * 絵文字申請の審査
+         */
+        "adminTitle": string;
+        /**
+         * ユーザーから送信されたカスタム絵文字の登録申請を確認し、承認して登録するか見送りを選択できます。
+         */
+        "adminDescription": string;
+        /**
+         * 該当する絵文字申請はありません。
+         */
+        "adminEmpty": string;
+        /**
+         * 申請者
+         */
+        "applicant": string;
+        /**
+         * 審査担当
+         */
+        "reviewer": string;
+        /**
+         * 申請メモ
+         */
+        "comment": string;
+        /**
+         * 審査コメント (申請者に表示)
+         */
+        "reviewComment": string;
+        /**
+         * 承認メモや差し戻し理由を入力できます
+         */
+        "reviewCommentPlaceholder": string;
+        /**
+         * 承認して登録
+         */
+        "approveAndRegister": string;
+        /**
+         * 見送る (却下)
+         */
+        "rejectRequest": string;
+        /**
+         * 申請を取り下げる
+         */
+        "cancelRequest": string;
+        /**
+         * 「:{name}:」をカスタム絵文字として登録しますか？
+         */
+        "confirmApprove": ParameterizedString<"name">;
+        /**
+         * 「:{name}:」の申請を見送りますか？
+         */
+        "confirmReject": ParameterizedString<"name">;
+        /**
+         * 「:{name}:」の申請を取り下げますか？
+         */
+        "confirmCancel": ParameterizedString<"name">;
+        /**
+         * 「:{name}:」を承認し、カスタム絵文字に登録しました。
+         */
+        "approvedDone": ParameterizedString<"name">;
+        /**
+         * 「:{name}:」の申請を見送りました。
+         */
+        "rejectedDone": ParameterizedString<"name">;
+        "_status": {
+            /**
+             * 審査待ち
+             */
+            "pending": string;
+            /**
+             * 承認済み
+             */
+            "approved": string;
+            /**
+             * 見送り
+             */
+            "rejected": string;
+        };
     };
 }

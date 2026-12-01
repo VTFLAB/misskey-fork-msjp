@@ -78,6 +78,7 @@ import { packedAchievementNameSchema, packedAchievementSchema } from '@/models/j
 import { packedNoteDraftSchema } from '@/models/json-schema/note-draft.js';
 import { packedUpdateInfoSchema } from '@/models/json-schema/update-info.js';
 import { packedUserFeedbackSchema } from '@/models/json-schema/user-feedback.js';
+import { packedEmojiRequestSchema } from '@/models/json-schema/emoji-request.js';
 
 export const refs = {
 	UserLite: packedUserLiteSchema,
@@ -153,6 +154,7 @@ export const refs = {
 	ChatRoomMembership: packedChatRoomMembershipSchema,
 	UpdateInfo: packedUpdateInfoSchema,
 	UserFeedback: packedUserFeedbackSchema,
+	CustomEmojiRequest: packedEmojiRequestSchema,
 };
 
 export type Packed<x extends keyof typeof refs> = SchemaType<typeof refs[x]>;

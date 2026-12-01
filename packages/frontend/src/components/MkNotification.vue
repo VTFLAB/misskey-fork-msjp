@@ -14,6 +14,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 		<div v-else-if="notification.type === 'earthquakeAlert'" :class="[$style.icon, $style.icon_earthquakeAlert]"><i class="ti ti-alert-triangle" style="line-height: 1;"></i></div>
 		<div v-else-if="notification.type === 'googleAuthExpired'" :class="[$style.icon, $style.icon_googleAuthExpired]"><i class="ti ti-plug-connected-x" style="line-height: 1;"></i></div>
 		<div v-else-if="notification.type === 'feedbackReceived'" :class="[$style.icon, $style.icon_feedbackReceived]"><i class="ti ti-message-report" style="line-height: 1;"></i></div>
+		<div v-else-if="notification.type === 'emojiRequestReceived' || notification.type === 'emojiRequestResolved'" :class="[$style.icon, $style.icon_feedbackReceived]"><i class="ti ti-mood-edit" style="line-height: 1;"></i></div>
 		<!-- JUICE: 通報対象ユーザーをアイコンとして表示する -->
 		<MkAvatar v-else-if="notification.type === 'newAbuseUserReport'" :class="$style.icon" :user="notification.targetUser" link preview/>
 		<MkAvatar v-else-if="'user' in notification" :class="$style.icon" :user="notification.user" link preview/>
@@ -88,6 +89,8 @@ SPDX-License-Identifier: AGPL-3.0-only
 			<span v-else-if="notification.type === 'earthquakeAlert'">{{ i18n.ts.earthquakeEarlyWarning }}({{ getEarthquakeKindLabel(notification) }})</span>
 			<span v-else-if="notification.type === 'googleAuthExpired'">{{ i18n.ts._notification.googleAuthExpired }}</span>
 			<span v-else-if="notification.type === 'feedbackReceived'">{{ i18n.ts._notification.feedbackReceived }}</span>
+			<span v-else-if="notification.type === 'emojiRequestReceived'">{{ i18n.ts._notification.emojiRequestReceived }}</span>
+			<span v-else-if="notification.type === 'emojiRequestResolved'">{{ notification.decision === 'approved' ? i18n.ts._notification.emojiRequestApproved : i18n.ts._notification.emojiRequestRejected }}</span>
 			<span v-else-if="notification.type === 'newAbuseUserReport'">{{ i18n.ts._notification.newAbuseUserReportHeader }}<template v-if="notification.targetUser">: <MkUserName :user="notification.targetUser"/></template></span>
 			<span v-else-if="notification.type === 'exportCompleted'">{{ i18n.tsx._notification.exportOfXCompleted({ x: exportEntityName[notification.exportedEntity] }) }}</span>
 			<MkA v-else-if="notification.type === 'follow' || notification.type === 'mention' || notification.type === 'reply' || notification.type === 'renote' || notification.type === 'quote' || notification.type === 'reaction' || notification.type === 'receiveFollowRequest' || notification.type === 'followRequestAccepted' || notification.type === 'twitchLiveStreamStarted'" v-user-preview="notification.user.id" :class="$style.headerName" :to="userPage(notification.user)"><MkUserName :user="notification.user"/></MkA>
@@ -184,6 +187,12 @@ SPDX-License-Identifier: AGPL-3.0-only
 			</span>
 			<MkA v-else-if="notification.type === 'feedbackReceived'" :class="$style.text" to="/admin/feedback">
 				[{{ notification.feedbackType === 'bug' ? i18n.ts._feedback.typeBug : i18n.ts._feedback.typeFeature }}] {{ notification.title }}
+			</MkA>
+			<MkA v-else-if="notification.type === 'emojiRequestReceived'" :class="$style.text" to="/admin/emoji-requests">
+				:{{ notification.emojiName }}:
+			</MkA>
+			<MkA v-else-if="notification.type === 'emojiRequestResolved'" :class="$style.text" to="/emoji-maker?tab=requests">
+				:{{ notification.emojiName }}:<template v-if="notification.reviewComment"> - {{ notification.reviewComment }}</template>
 			</MkA>
 			<MkA v-else-if="notification.type === 'googleAuthExpired'" :class="$style.text" to="/settings/streaming">
 				{{ i18n.tsx._notification.googleAuthExpiredDescription({ target: notification.target === 'youtube' ? 'YouTube' : 'Google Drive' }) }}

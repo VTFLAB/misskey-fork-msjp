@@ -98,6 +98,7 @@ export const DI = {
 	noteDraftsRepository: Symbol('noteDraftsRepository'),
 	updateInfosRepository: Symbol('updateInfosRepository'),
 	userFeedbacksRepository: Symbol('userFeedbacksRepository'),
+	emojiRequestsRepository: Symbol('emojiRequestsRepository'),
 	twitchAccountsRepository: Symbol('twitchAccountsRepository'),
 	twitchStreamsRepository: Symbol('twitchStreamsRepository'),
 	twitchStreamCommentsRepository: Symbol('twitchStreamCommentsRepository'),
