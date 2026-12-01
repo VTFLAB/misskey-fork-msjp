@@ -158,6 +158,11 @@ const menuDef = computed<SuperMenuDef[]>(() => [{
 		to: '/settings/nowplaying',
 		active: currentPage.value?.route.name === 'nowplaying-settings',
 	}, {
+		icon: 'ti ti-paw',
+		text: i18n.ts._codexPet.title,
+		to: '/settings/pet',
+		active: currentPage.value?.route.name === 'pet-settings',
+	}, {
 		icon: 'ti ti-link',
 		text: i18n.ts._settings.serviceConnection,
 		to: '/settings/connect',

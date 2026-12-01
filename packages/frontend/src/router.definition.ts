@@ -212,6 +212,10 @@ export const ROUTE_DEF = [{
 		name: 'nowplaying-settings',
 		component: page(() => import('@/pages/settings/nowplaying.vue')),
 	}, {
+		path: '/pet',
+		name: 'pet-settings',
+		component: page(() => import('@/pages/settings/pet.vue')),
+	}, {
 		path: '/',
 		component: page(() => import('@/pages/_empty_.vue')),
 	}],

@@ -91,6 +91,8 @@ SPDX-License-Identifier: AGPL-3.0-only
 
 <XAudioPlayerDock :hidden="drawerMenuShowing || widgetsShowing"/>
 
+<XCodexPetOverlay :hidden="drawerMenuShowing || widgetsShowing"/>
+
 <div v-if="pendingApiRequestsCount > 0" id="wait"></div>
 
 <div v-if="dev" id="devTicker"><span style="animation: dev-ticker-blink 2s infinite;">DEV BUILD</span></div>
@@ -124,6 +126,7 @@ import XNavbar from '@/ui/_common_/navbar.vue';
 
 const XStreamIndicator = defineAsyncComponent(() => import('./stream-indicator.vue'));
 const XAudioPlayerDock = defineAsyncComponent(() => import('./audio-player-dock.vue'));
+const XCodexPetOverlay = defineAsyncComponent(() => import('./codex-pet-overlay.vue'));
 const XWidgets = defineAsyncComponent(() => import('./widgets.vue'));
 
 const drawerMenuShowing = defineModel<boolean>('drawerMenuShowing');

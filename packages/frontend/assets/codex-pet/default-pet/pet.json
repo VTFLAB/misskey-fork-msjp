@@ -1,0 +1,7 @@
+{
+  "id": "miko",
+  "displayName": "みこ (Miko)",
+  "description": "Misskey同梱のオリジナルCodex Pet v2マスコット。16方向の視線追従と全9種のアニメーションに対応。",
+  "spriteVersionNumber": 2,
+  "spritesheetPath": "spritesheet.webp"
+}

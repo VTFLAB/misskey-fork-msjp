@@ -50,7 +50,8 @@ export type Keys = (
 	`idbfallback::${string}` |
 	'omePlayerVolume' |
 	'omePlayerMuted' |
-	'audioPlayerRemoteControl'
+	'audioPlayerRemoteControl' |
+	'codexPet'
 );
 
 // セッション毎に廃棄されるLocalStorage代替（セーフモードなどで使用できそう）
