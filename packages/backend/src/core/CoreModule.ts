@@ -137,6 +137,7 @@ import { CraftWorldEntityService } from './entities/CraftWorldEntityService.js';
 import { MetaEntityService } from './entities/MetaEntityService.js';
 import { UpdateInfoEntityService } from './entities/UpdateInfoEntityService.js';
 import { UserFeedbackEntityService } from './entities/UserFeedbackEntityService.js';
+import { EmojiRequestEntityService } from './entities/EmojiRequestEntityService.js';
 
 import { ApAudienceService } from './activitypub/ApAudienceService.js';
 import { ApDbResolverService } from './activitypub/ApDbResolverService.js';
@@ -341,6 +342,7 @@ const $MetaEntityService: Provider = { provide: 'MetaEntityService', useExisting
 const $SystemWebhookEntityService: Provider = { provide: 'SystemWebhookEntityService', useExisting: SystemWebhookEntityService };
 const $UpdateInfoEntityService: Provider = { provide: 'UpdateInfoEntityService', useExisting: UpdateInfoEntityService };
 const $UserFeedbackEntityService: Provider = { provide: 'UserFeedbackEntityService', useExisting: UserFeedbackEntityService };
+const $EmojiRequestEntityService: Provider = { provide: 'EmojiRequestEntityService', useExisting: EmojiRequestEntityService };
 
 const $ApAudienceService: Provider = { provide: 'ApAudienceService', useExisting: ApAudienceService };
 const $ApDbResolverService: Provider = { provide: 'ApDbResolverService', useExisting: ApDbResolverService };
@@ -547,6 +549,7 @@ const $LiveRecordingService: Provider = { provide: 'LiveRecordingService', useEx
 		SystemWebhookEntityService,
 		UpdateInfoEntityService,
 		UserFeedbackEntityService,
+		EmojiRequestEntityService,
 
 		ApAudienceService,
 		ApDbResolverService,
@@ -750,6 +753,7 @@ const $LiveRecordingService: Provider = { provide: 'LiveRecordingService', useEx
 		$SystemWebhookEntityService,
 		$UpdateInfoEntityService,
 		$UserFeedbackEntityService,
+		$EmojiRequestEntityService,
 
 		$ApAudienceService,
 		$ApDbResolverService,
@@ -949,6 +953,7 @@ const $LiveRecordingService: Provider = { provide: 'LiveRecordingService', useEx
 		SystemWebhookEntityService,
 		UpdateInfoEntityService,
 		UserFeedbackEntityService,
+		EmojiRequestEntityService,
 
 		ApAudienceService,
 		ApDbResolverService,
@@ -1150,6 +1155,7 @@ const $LiveRecordingService: Provider = { provide: 'LiveRecordingService', useEx
 		$SystemWebhookEntityService,
 		$UpdateInfoEntityService,
 		$UserFeedbackEntityService,
+		$EmojiRequestEntityService,
 
 		$ApAudienceService,
 		$ApDbResolverService,

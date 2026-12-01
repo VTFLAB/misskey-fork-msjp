@@ -69,6 +69,7 @@ import { MiTwitchStreamBlock } from '@/models/TwitchStreamBlock.js';
 import { MiJuiceSettings } from '@/models/JuiceSettings.js';
 import { MiUpdateInfo } from '@/models/UpdateInfo.js';
 import { MiUserFeedback } from '@/models/UserFeedback.js';
+import { MiEmojiRequest } from '@/models/EmojiRequest.js';
 import { MiUsedUsername } from '@/models/UsedUsername.js';
 import { MiUser } from '@/models/User.js';
 import { MiUserIp } from '@/models/UserIp.js';
@@ -220,6 +221,7 @@ export const entities = [
 	MiRemoteGuestSession,
 	MiUpdateInfo,
 	MiUserFeedback,
+	MiEmojiRequest,
 	MiUsedUsername,
 	MiFollowing,
 	MiFollowRequest,

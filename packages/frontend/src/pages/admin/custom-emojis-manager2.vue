@@ -4,7 +4,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 -->
 
 <template>
-<PageWithHeader v-model:tab="headerTab" :tabs="headerTabs">
+<PageWithHeader v-model:tab="headerTab" :tabs="headerTabs" :actions="headerActions">
 	<XGridLocalComponent v-if="headerTab === 'local'" :class="$style.local"/>
 	<XGridRemoteComponent v-else-if="headerTab === 'remote'"/>
 	<XRegisterComponent v-else-if="headerTab === 'register'"/>
@@ -15,6 +15,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 import { computed, ref } from 'vue';
 import { i18n } from '@/i18n.js';
 import { definePage } from '@/page.js';
+import { useRouter } from '@/router.js';
 import XGridLocalComponent from '@/pages/admin/custom-emojis-manager.local.list.vue';
 import XGridRemoteComponent from '@/pages/admin/custom-emojis-manager.remote.vue';
 import XRegisterComponent from '@/pages/admin/custom-emojis-manager.register.vue';
@@ -32,6 +33,22 @@ const headerTabs = computed(() => [{
 }, {
 	key: 'register',
 	title: i18n.ts._customEmojisManager._local.tabTitleRegister,
+}]);
+
+const router = useRouter();
+
+const headerActions = computed(() => [{
+	icon: 'ti ti-inbox',
+	text: i18n.ts._emojiRequests.adminTitle,
+	handler: () => {
+		router.push('/admin/emoji-requests');
+	},
+}, {
+	icon: 'ti ti-mood-edit',
+	text: i18n.ts._emojiMaker.title,
+	handler: () => {
+		router.push('/emoji-maker');
+	},
 }]);
 
 definePage(computed(() => ({

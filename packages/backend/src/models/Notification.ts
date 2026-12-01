@@ -188,6 +188,22 @@ export type MiNotification = {
 	feedbackType: 'bug' | 'feature';
 	title: string;
 } | {
+	// 新着のカスタム絵文字申請 (モデレーター宛、bsky-fork 独自)
+	type: 'emojiRequestReceived';
+	id: string;
+	createdAt: string;
+	requestId: string;
+	emojiName: string;
+} | {
+	// カスタム絵文字申請の審査結果 (申請者宛、bsky-fork 独自)
+	type: 'emojiRequestResolved';
+	id: string;
+	createdAt: string;
+	requestId: string;
+	emojiName: string;
+	decision: 'approved' | 'rejected';
+	reviewComment: string | null;
+} | {
 	// JUICE: 通報が新しく来たとき(モデレーター向け)。通報コメント・通報者は含めない
 	// (newContactFormと同様、通知一覧に残る情報は最小限にし、詳細は通報管理画面で確認させる)
 	type: 'newAbuseUserReport';

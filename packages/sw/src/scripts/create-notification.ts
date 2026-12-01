@@ -297,6 +297,24 @@ async function composeNotification(data: PushNotificationDataMap[keyof PushNotif
 						renotify: true,
 					}];
 
+				case 'emojiRequestReceived':
+					return [i18n.ts._notification.emojiRequestReceived, {
+						body: `:${data.body.emojiName}:`,
+						badge: iconUrl('bell'),
+						tag: `emojiRequestReceived:${data.body.requestId}`,
+						data,
+						renotify: true,
+					}];
+
+				case 'emojiRequestResolved':
+					return [data.body.decision === 'approved' ? i18n.ts._notification.emojiRequestApproved : i18n.ts._notification.emojiRequestRejected, {
+						body: `:${data.body.emojiName}:` + (data.body.reviewComment ? ` - ${data.body.reviewComment}` : ''),
+						badge: iconUrl('bell'),
+						tag: `emojiRequestResolved:${data.body.requestId}`,
+						data,
+						renotify: true,
+					}];
+
 				case 'googleAuthExpired':
 					return [i18n.ts._notification.googleAuthExpired, {
 						body: i18n.tsx._notification.googleAuthExpiredDescription({ target: data.body.target === 'youtube' ? 'YouTube' : 'Google Drive' }),

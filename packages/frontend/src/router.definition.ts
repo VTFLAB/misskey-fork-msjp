@@ -234,6 +234,11 @@ export const ROUTE_DEF = [{
 	path: '/updates',
 	component: page(() => import('@/pages/update-infos.vue')),
 }, {
+	// クライアントサイド絵文字メーカー＆登録申請 (bsky-fork 独自、未ログイン利用可)
+	path: '/emoji-maker',
+	name: 'emojiMaker',
+	component: page(() => import('@/pages/emoji-maker.vue')),
+}, {
 	// バグ報告・機能要望の受付ページ (bsky-fork 独自)
 	path: '/feedback',
 	name: 'feedback',
@@ -453,6 +458,10 @@ export const ROUTE_DEF = [{
 		path: '/emojis2',
 		name: 'emojis2',
 		component: page(() => import('@/pages/admin/custom-emojis-manager2.vue')),
+	}, {
+		path: '/emoji-requests',
+		name: 'adminEmojiRequests',
+		component: page(() => import('@/pages/admin/emoji-requests.vue')),
 	}, {
 		path: '/avatar-decorations',
 		name: 'avatarDecorations',

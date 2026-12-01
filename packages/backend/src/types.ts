@@ -29,6 +29,8 @@
  * twitchLiveStreamStarted - フォロー中ユーザーの Twitch 配信が開始した (bsky-fork 独自)
  * googleAuthExpired - Google 連携 (Drive/YouTube) のトークンが失効し再連携が必要 (bsky-fork 独自)
  * feedbackReceived - 新着のバグ報告・機能要望 (モデレーター宛、bsky-fork 独自)
+ * emojiRequestReceived - 新着のカスタム絵文字申請 (モデレーター宛、bsky-fork 独自)
+ * emojiRequestResolved - カスタム絵文字申請の審査結果 (申請者宛、bsky-fork 独自)
  */
 export const notificationTypes = [
 	'note',
@@ -56,6 +58,8 @@ export const notificationTypes = [
 	'twitchLiveStreamStarted',
 	'googleAuthExpired',
 	'feedbackReceived',
+	'emojiRequestReceived',
+	'emojiRequestResolved',
 	// JUICE: モデレーター向け、新着通報の通知
 	'newAbuseUserReport',
 ] as const;
