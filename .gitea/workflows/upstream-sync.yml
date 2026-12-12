@@ -6,7 +6,7 @@
 # (.gitea/scripts/resolve-rebase-conflicts.py)。lockfile は rebase 後に作り直して commit する。
 # サーバーの bot (msjp-bot) が「[sync] ...」Issue に `/sync` とコメントすると、03:00 を待たずに同じ手順で走る。
 # そのときは結果を `[upgrade-status] ...` の行で Issue に書いて閉じる (bot がこの行を読んで管理者に伝える)。
-# /sync の競合は Issue 番号と対象 SHA を bot に返し、bot が upstream-conflict.yml (OpenCode) を起動する。
+# /sync の競合は Issue 番号と対象 SHA を bot に返し、bot が upstream-conflict.yml (Codex) を起動する。
 name: Upstream Sync
 
 # 2026-07-31: base を stable tag 2026.7.0 (master 系列) に載せ替えたため schedule を復活。
@@ -215,7 +215,7 @@ jobs:
           BODY=$(cat <<EOF
           ## Upstream rebase conflict (upstream/master = \`$UP_SHORT\`)
 
-          自動 rebase または lockfile の再生成に失敗しました。OpenCode の進捗はこの Issue のコメントで確認できます。
+          自動 rebase または lockfile の再生成に失敗しました。Codex の進捗はこの Issue のコメントで確認できます。
 
           ### conflict が出たファイル
 

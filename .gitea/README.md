@@ -42,7 +42,7 @@ PLaMo 3 Translate の GGUF は llama.cpp の plamo3 tokenizer を要求する。
 
 ## Trouble shooting
 
-- **upstream-sync が conflict した**: 管理者が msjp-bot に取り込みを依頼した場合、同期結果の `[upgrade-status] conflict issue=<番号> upstream=<短縮 SHA>` を受けた bot が、対象 Issue を照合して `/claude resolve` を投稿する。これは [upstream-conflict.yml](workflows/upstream-conflict.yml) から OpenCode を呼ぶ既存コマンド。定期実行と workflow_dispatch は通知のみで、通知に「対応して」と返信すれば起動できる。検証失敗時は push せず、競合ファイルと lockfile 以外の変更は承認待ちになる。runner の `upgrade.conf` で `MODEL` を選択し、`DRY_RUN=1` では検証まで行う。fork は `CHANGELOG.md` を編集せず、独自の変更履歴は `CHANGELOG.fork.md` に書く (upstream の release のたびに conflict していたため、2026-11-12 に分離)。
+- **upstream-sync が conflict した**: msjp-bot が安定版を検知すると自動で `/sync` を依頼する。同期結果の `[upgrade-status] conflict issue=<番号> upstream=<短縮 SHA>`、または定期巡回で見つけた Actions 作成の競合 Issue を照合して、bot が `/claude resolve` を投稿する。これは [upstream-conflict.yml](workflows/upstream-conflict.yml) を呼び出す互換コマンド。専用 runner が rebase を進め、競合箇所を手元の Codex CLI で解消する。認証情報は手元の PC に置く。検証失敗時は push せず、競合ファイルと lockfile 以外の変更は承認待ちになる。作業を再開するには bot の進捗通知に「続けて」と返信する。fork は `CHANGELOG.md` を編集せず、独自の変更履歴は `CHANGELOG.fork.md` に書く (upstream の release のたびに conflict していたため、2026-11-12 に分離)。
 - **build-image.yml で push 失敗**: registry login の token 権限不足の可能性。`REGISTRY_TOKEN` の user が repo + packages 権限を持つか確認する。
 - **本番で image が更新されない**: 本番ホストの `podman-auto-update` timer の状態を確認する。確認コマンドは非公開の運用メモを参照。
 - **wllama-vendor が失敗した**: 立った Issue の段階を見る。`toolchain-check` なら upstream が emsdk の版を変えたので、`Dockerfile` の `EMSDK_TAG` と `EMSDK_DIGEST` を直し、`build.sh` が upstream の `scripts/docker-compose.yml` と合っているか確かめる。
