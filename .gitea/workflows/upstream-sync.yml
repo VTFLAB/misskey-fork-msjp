@@ -1,12 +1,12 @@
 # Upstream (github.com/misskey-dev/misskey) → bsky-integration 自動 rebase。
 # 毎日 18:00 UTC = 03:00 JST に schedule で走る。手動でも workflow_dispatch から走らせられる。
-# conflict 発生時は rebase --abort して Gitea Issue を立てて exit 1 (人間が手動 rebase)。
+# conflict 発生時は rebase --abort して Gitea Issue を立てて exit 1。
 # open な conflict Issue が既にあれば新規起票せず、その Issue を使い回す (重複防止)。
 # pnpm-lock.yaml・CHANGELOG.md・package.json だけの conflict は自動で解消して進める
 # (.gitea/scripts/resolve-rebase-conflicts.py)。lockfile は rebase 後に作り直して commit する。
 # サーバーの bot (msjp-bot) が「[sync] ...」Issue に `/sync` とコメントすると、03:00 を待たずに同じ手順で走る。
 # そのときは結果を `[upgrade-status] ...` の行で Issue に書いて閉じる (bot がこの行を読んで管理者に伝える)。
-# conflict の解消は upstream-conflict.yml (Claude) の担当。
+# /sync の競合は Issue 番号と対象 SHA を bot に返し、bot が upstream-conflict.yml (OpenCode) を起動する。
 name: Upstream Sync
 
 # 2026-07-31: base を stable tag 2026.7.0 (master 系列) に載せ替えたため schedule を復活。
@@ -202,6 +202,7 @@ jobs:
           git push --force-with-lease origin bsky-integration
 
       - name: Open issue on conflict
+        id: conflict
         if: steps.rebase.outputs.result == 'conflict' || steps.regen.outputs.result == 'failed'
         env:
           GITEA_TOKEN: ${{ secrets.GITEA_TOKEN }}
@@ -214,7 +215,7 @@ jobs:
           BODY=$(cat <<EOF
           ## Upstream rebase conflict (upstream/master = \`$UP_SHORT\`)
 
-          自動 rebase が conflict で失敗しました。手動で対応してください。
+          自動 rebase または lockfile の再生成に失敗しました。OpenCode の進捗はこの Issue のコメントで確認できます。
 
           ### conflict が出たファイル
 
@@ -258,16 +259,16 @@ jobs:
           EXISTING=$(curl -fsS -H "Authorization: token $GITEA_TOKEN" \
               "$API/issues?state=open&type=issues&limit=50" \
             | jq -c --arg p "$TITLE_PREFIX" \
-                '[.[] | select(.title | startswith($p))] | sort_by(.number) | last // empty')
+                '[.[] | select(.user.login == "gitea-actions" and (.title | startswith($p)))] | sort_by(.number) | last // empty')
 
           if [ -z "$EXISTING" ]; then
-            jq -n --arg title "$TITLE" --arg body "$BODY" \
+            NUM=$(jq -n --arg title "$TITLE" --arg body "$BODY" \
               '{title: $title, body: $body, labels: []}' \
               | curl -fsS -X POST \
                   -H "Authorization: token $GITEA_TOKEN" \
                   -H "Content-Type: application/json" \
                   --data @- \
-                  "$API/issues" > /dev/null
+                  "$API/issues" | jq -er .number)
             echo "::notice::Opened a new conflict issue: $TITLE"
           else
             NUM=$(jq -r '.number' <<<"$EXISTING")
@@ -291,7 +292,12 @@ jobs:
               echo "::notice::Updated conflict issue #$NUM for upstream $UP_SHORT."
             fi
           fi
-          exit 1
+          [[ $NUM =~ ^[1-9][0-9]{0,5}$ ]]
+          echo "number=$NUM" >> "$GITHUB_OUTPUT"
+
+      - name: Mark unresolved sync as failed
+        if: steps.conflict.outputs.number != ''
+        run: exit 1
 
       # msjp-bot の `/sync` から起動したときだけ、結果を [sync] Issue に書いて閉じる。
       # 1 行目の `[upgrade-status] <state> [key=value ...]` は bot が読む決まった形式。
@@ -300,8 +306,8 @@ jobs:
         env:
           GITEA_TOKEN: ${{ secrets.GITEA_TOKEN }}
           NEEDED: ${{ steps.check.outputs.needed }}
-          REBASE: ${{ steps.rebase.outputs.result }}
-          REGEN: ${{ steps.regen.outputs.result }}
+          CONFLICT_NUMBER: ${{ steps.conflict.outputs.number }}
+          UP_SHORT: ${{ steps.fetch.outputs.upstream_short }}
           PUSHED: ${{ steps.push.outcome }}
           LOCK_N: ${{ steps.rebase.outputs.lock_resolved }}
           PKG_N: ${{ steps.rebase.outputs.pkg_resolved }}
@@ -322,8 +328,8 @@ jobs:
                 BODY="$BODY"$'\n'"CHANGELOG.md に入っていた fork 側の変更は捨てたから、必要なら CHANGELOG.fork.md に書き直してね。"
               fi
             fi
-          elif [ "$REBASE" = "conflict" ] || [ "$REGEN" = "failed" ]; then
-            BODY="[upgrade-status] conflict"$'\n\n'"conflict が出たから、Upstream rebase conflict の Issue を立てたよ。"
+          elif [ -n "$CONFLICT_NUMBER" ]; then
+            BODY="[upgrade-status] conflict issue=$CONFLICT_NUMBER upstream=$UP_SHORT"$'\n\n'"取り込みで競合が出たよ。詳細は Issue #$CONFLICT_NUMBER を見てね。"
           else
             BODY="[upgrade-status] failed"$'\n\n'"取り込みの途中で失敗したよ。Actions のログを見てね: $RUN_URL"
           fi

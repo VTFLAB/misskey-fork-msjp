@@ -1,8 +1,9 @@
-# Upstream rebase conflict の解消を、msjp-bot (サーバーのキャラクター bot) 経由の指示で Claude Code に任せる。
+# Upstream rebase conflict の解消を、msjp-bot (サーバーのキャラクター bot) 経由の指示で OpenCode に任せる。
 # upstream-sync.yml が立てた「Upstream rebase conflict (...)」Issue に `/claude resolve` `/claude resume`
 # `/claude abort` のコメントが付くと、claude-upgrade ラベルの専用 runner (リポジトリ単位で登録) で動く。
+# /claude と runner ラベルは既存の呼び出し規約。モデルは runner の upgrade.conf で選ぶ。
 # 手順の本体は runner 側にあり、ここからはコマンド・Issue 番号・job トークンだけを渡す。
-name: Upstream Conflict (Claude)
+name: Upstream Conflict (OpenCode)
 
 on:
   issue_comment:
