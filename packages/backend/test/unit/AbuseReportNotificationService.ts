@@ -22,6 +22,7 @@ import { DI } from '@/di-symbols.js';
 import { GlobalModule } from '@/GlobalModule.js';
 import { IdService } from '@/core/IdService.js';
 import { EmailService } from '@/core/EmailService.js';
+import { NotificationService } from '@/core/NotificationService.js';
 import { RoleService } from '@/core/RoleService.js';
 import { MetaService } from '@/core/MetaService.js';
 import { ModerationLogService } from '@/core/ModerationLogService.js';
@@ -120,6 +121,8 @@ describe('AbuseReportNotificationService', () => {
 						}),
 					},
 					{
+						provide: NotificationService, useFactory: () => ({ createNotification: vi.fn() }),
+					}, {
 						provide: EmailService, useFactory: () => ({ sendEmail: vi.fn() }),
 					},
 					{
