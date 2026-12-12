@@ -13,7 +13,7 @@
 ## 反映経路
 
 1. `bsky-integration` に commit を push (手動 push でも upstream-sync 経由の自動 rebase でも)
-2. `build-image.yml` が trigger され、新 image を `git.msjp.pro/vtf/misskey-bsky-fork:bsky-latest` に上書き push
+2. 通常の push、または Actions による同期成功後の msjp-bot の固定コメント `/build-upstream` で `build-image.yml` が起動し、新 image を `git.msjp.pro/vtf/misskey-bsky-fork:bsky-latest` に上書き push
 3. 本番ホストの `podman-auto-update.timer` (5 分間隔) が registry 上の digest 変化を検出し、`podman auto-update` が pull + container restart を実行
 4. Misskey container の entrypoint は `pnpm migrate && pnpm start`、起動毎に migration を自動適用
 

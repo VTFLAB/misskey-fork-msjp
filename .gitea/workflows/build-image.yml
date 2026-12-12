@@ -26,6 +26,10 @@ on:
       - '.gitea/**'
       - '.github/**'
       - '.vscode/**'
+  # GITEA_TOKEN で push された更新では push workflow が連鎖起動しない。
+  # 同期結果を受け取った msjp-bot が固定コメントでビルドを依頼する。
+  issue_comment:
+    types: [created]
   workflow_dispatch:
     inputs:
       push:
@@ -46,10 +50,19 @@ env:
 
 jobs:
   build:
+    if: >-
+      github.event_name != 'issue_comment' || (
+        !github.event.issue.pull_request &&
+        github.event.comment.user.login == 'msjp-bot' &&
+        github.event.comment.body == '/build-upstream' &&
+        (startsWith(github.event.issue.title, '[sync] ') ||
+         startsWith(github.event.issue.title, 'Upstream rebase conflict ('))
+      )
     runs-on: ubuntu-latest
     container:
       image: docker.io/library/debian:trixie-slim
     env:
+      BUILD_REF: ${{ github.event_name == 'issue_comment' && 'bsky-integration' || github.ref_name }}
       DEBIAN_FRONTEND: noninteractive
     defaults:
       run:
@@ -73,11 +86,14 @@ jobs:
           git init -q src
           cd src
           git remote add origin "$URL"
-          if git fetch -q --depth 1 origin "$GITHUB_SHA" 2>/dev/null; then
+          if [ "$GITHUB_EVENT_NAME" = issue_comment ]; then
+            git fetch -q --depth 1 origin bsky-integration
+            git checkout -q FETCH_HEAD
+          elif git fetch -q --depth 1 origin "$GITHUB_SHA" 2>/dev/null; then
             git checkout -q FETCH_HEAD
           else
-            echo "::warning::could not fetch $GITHUB_SHA directly; building branch head of $GITHUB_REF_NAME instead"
-            git fetch -q --depth 1 origin "$GITHUB_REF_NAME"
+            echo "::warning::could not fetch $GITHUB_SHA directly; building branch head of $BUILD_REF instead"
+            git fetch -q --depth 1 origin "$BUILD_REF"
             git checkout -q FETCH_HEAD
           fi
           git log --oneline -1
@@ -169,7 +185,7 @@ jobs:
         working-directory: src
         run: |
           THIS="${{ steps.tags.outputs.sha_full }}"
-          git fetch -q --depth 200 origin "$GITHUB_REF_NAME"
+          git fetch -q --depth 200 origin "$BUILD_REF"
           TIP=$(git rev-parse FETCH_HEAD)
           promote=false
           if [ "$THIS" = "$TIP" ]; then
