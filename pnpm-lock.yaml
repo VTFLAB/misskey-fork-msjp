@@ -870,6 +870,9 @@ importers:
       '@vitejs/plugin-vue':
         specifier: 6.0.11
         version: 6.0.11(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(sass-embedded@1.108.2)(sass@1.108.2)(tsx@4.23.15))(vue@3.5.46(typescript@6.0.3))
+      '@wllama/wllama':
+        specifier: 4.0.0
+        version: 4.0.0
       aiscript-vscode:
         specifier: github:aiscript-dev/aiscript-vscode#v0.1.16
         version: https://codeload.github.com/aiscript-dev/aiscript-vscode/tar.gz/1dc7f60cda78d030dadfc518a33c472202b2ef67
@@ -4482,6 +4485,9 @@ packages:
 
   '@webcontainer/env@1.1.1':
     resolution: {integrity: sha512-6aN99yL695Hi9SuIk1oC88l9o0gmxL1nGWWQ/kNy81HigJ0FoaoTXpytCj6ItzgyCEwA9kF1wixsTuv5cjsgng==}
+
+  '@wllama/wllama@4.0.0':
+    resolution: {integrity: sha512-fIDWRlHPT9J+kLQouL0PPSVYfrnNz3WkKRA2QvJCW+gd8Fk50MNfe1tj/per7EG60CQwd8gFvaK/DoHHzttnJA==}
 
   '@xmldom/xmldom@0.9.12':
     resolution: {integrity: sha512-5AXjrcMClTryPe9LgZrygpB1lj7s0S9E0+W+AHaVKAVyHanafK86iPSvG5xHVSp/jC+VH1UXu0TAEmY279xH7A==}
@@ -12113,6 +12119,8 @@ snapshots:
       '@vue/server-renderer': 3.5.46
 
   '@webcontainer/env@1.1.1': {}
+
+  '@wllama/wllama@4.0.0': {}
 
   '@xmldom/xmldom@0.9.12':
     optional: true

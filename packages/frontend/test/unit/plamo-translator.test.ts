@@ -5,6 +5,7 @@
 
 import { describe, test, expect } from 'vitest';
 import { buildPlamoPrompt, escapePlamoControl, restorePlamoControl, splitPlamoChunks, toPlamoLang } from '@/utility/plamo-translator.js';
+import plamoTranslatorSource from '@/utility/plamo-translator.ts?raw';
 
 describe('toPlamoLang', () => {
 	test('maps Misskey locales to PLaMo language codes', () => {
@@ -76,5 +77,16 @@ describe('splitPlamoChunks', () => {
 		expect(chunks.length).toBeGreaterThan(1);
 		expect(chunks.every(c => c.length <= 600)).toBe(true);
 		expect(chunks.join('\n')).toBe(text);
+	});
+});
+
+describe('wllama asset configuration', () => {
+	test('loads bundled @wllama/wllama wasm asset without CDN or vendored paths', () => {
+		expect(plamoTranslatorSource).toContain("import('@wllama/wllama')");
+		expect(plamoTranslatorSource).toContain("import('@wllama/wllama/esm/wasm/wllama.wasm?url')");
+		expect(plamoTranslatorSource).toContain('w.setCompat(null)');
+		expect(plamoTranslatorSource).not.toMatch(/vendor\/wllama/);
+		expect(plamoTranslatorSource).not.toContain('cdn.jsdelivr.net');
+		expect(plamoTranslatorSource).not.toContain('wasm-from-cdn');
 	});
 });

@@ -5,8 +5,8 @@
 
 // 端末内翻訳 (bsky-fork 独自)。PLaMo 3 Translate 0.8B (GGUF Q4_K_M) を、wllama (llama.cpp の
 // WASM 版、WebGPU backend) でブラウザ内で動かす。
-// - npm の wllama はまだ PLaMo 3 の tokenizer (plamo3) に対応していないため、upstream master を
-//   build したものを packages/frontend/vendor/wllama/ に同梱している (経緯は同ディレクトリの README.md)。
+// - npm の @wllama/wllama 依存を使い、WASM バイナリは Vite の静的アセットとして配信する。
+//   互換モードは setCompat(null) で無効化し、CDN からの取得は行わない。
 // - モデルはこのサーバーが /plamo-model/ で配信し (backend の PlamoModelService が取得して持つ)、
 //   wllama が OPFS にキャッシュする。利用者のブラウザは Hugging Face へ接続しない。
 // - WebGPU で動かせる端末だけで使う。CPU 実行は COOP/COEP 無しだとシングルスレッドになり遅いため、
@@ -14,7 +14,7 @@
 // - PLaMo Community License 第4条により、利用箇所に「Built with PLaMo」を表示する。
 
 import { reactive } from 'vue';
-import type { Wllama } from '../../vendor/wllama/esm/index.js';
+import type { Wllama } from '@wllama/wllama';
 import { miLocalStorage } from '@/local-storage.js';
 import { $i } from '@/i.js';
 
@@ -82,7 +82,7 @@ function supportsMemory64(): boolean {
 
 /**
  * 同期で判定できる前提条件。メニューに「翻訳」を出すかの判定にも使う。
- * - 同梱の wllama は JSPI と Memory64 を要求する (互換 build は同梱しない)
+ * - @wllama/wllama の通常 build は JSPI と Memory64 を要求する (互換モードは無効にしている)
  * - Firefox は WebGPU が極端に遅く (Llamas on the Web, arXiv 2605.20706)、iOS / iPadOS はタブの
  *   メモリが 500MB 未満でモデルが載らないため対象外
  * - navigator.deviceMemory が分かる端末では 4GB 未満を対象外にする
@@ -142,12 +142,15 @@ export function isPlamoModelLoading(): boolean {
 
 function getWllama(): Promise<Wllama> {
 	wllamaPromise ??= (async () => {
-		const { Wllama } = await import('../../vendor/wllama/esm/index.js');
+		const [{ Wllama }, { default: wllamaWasmUrl }] = await Promise.all([
+			import('@wllama/wllama'),
+			import('@wllama/wllama/esm/wasm/wllama.wasm?url'),
+		]);
 		const inspect = (...args: unknown[]) => {
 			if (args.some(a => typeof a === 'string' && a.includes('ggml_webgpu: Failed'))) webGpuFailed = true;
 		};
 		const w = new Wllama({
-			default: new URL('../../vendor/wllama/esm/wasm/wllama.wasm', import.meta.url).href,
+			default: wllamaWasmUrl,
 		}, {
 			logger: {
 				debug: inspect,
